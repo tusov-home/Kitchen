@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-26 f
+- Star ratings are gone: no stars on recipe cards or in the plan's review, no "Best rated" sort, and the suggestion no longer uses them. Old ratings stay in the saved data, unseen.
+
 ## 2026-11-26 e
 - Suggestion card: × now puts it away (it opened the recipe before).
 - Shopping list: the "For: …" line goes away once the list is empty.

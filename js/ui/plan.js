@@ -1,13 +1,13 @@
 // The cooking plan: a row on the recipes page, and its own page. First the
 // meals to shop for (servings, remove, "Add to shopping list"), then, once
-// shopped, the review: cooked, your stars and a note, and "Finish plan".
+// shopped, the review: cooked and a note, and "Finish plan".
 import * as state from "../state.js";
 import { ask } from "./ask.js";
 import * as storage from "../storage.js";
 import * as plan from "../planState.js";
 import { canEdit, cookedNote } from "../lib/recipes.js";
 import { formatAmount } from "../lib/scale.js";
-import { getMyName, withMyName } from "./name.js";
+import { getMyName } from "./name.js";
 import { showToast } from "./toast.js";
 import { setQueue } from "./recipeQueue.js";
 
@@ -88,29 +88,6 @@ function shopRow(meal, meals) {
   return row;
 }
 
-function stars(meal) {
-  const name = getMyName();
-  const recipe = meal.recipe;
-  const mine = name && recipe.ratings[name] ? recipe.ratings[name].stars : 0;
-  const box = document.createElement("div");
-  box.className = "stars plan-stars";
-  box.setAttribute("role", "group");
-  box.setAttribute("aria-label", "Your rating");
-  for (let count = 1; count <= 5; count++) {
-    const star = iconButton("star" + (count <= mine ? " filled" : ""), count + (count === 1 ? " star" : " stars"), count <= mine ? "★" : "☆", function () {
-      withMyName(function (who) {
-        const fresh = state.getRecipe(meal.id);
-        const before = fresh && fresh.ratings[who] ? fresh.ratings[who].stars : 0;
-        // Your current number again clears it.
-        state.setRating(meal.id, who, before === count ? 0 : count);
-      });
-    });
-    star.setAttribute("aria-pressed", count === mine ? "true" : "false");
-    box.appendChild(star);
-  }
-  return box;
-}
-
 function noteBox(meal) {
   const form = document.createElement("form");
   form.className = "shop-add plan-note";
@@ -158,7 +135,7 @@ function reviewRow(meal, meals) {
   // Shopped but never cooked: it can still leave the plan.
   const remove = iconButton("shop-remove", "Take " + meal.recipe.title + " out of the plan", "×", () => confirmRemove(meal));
   top.append(cooked, recipeLink(meal, meals), remove);
-  row.append(top, stars(meal));
+  row.append(top);
   if (canEdit(meal.recipe, getMyName())) {
     row.append(noteBox(meal));
   }

@@ -198,10 +198,9 @@ def test_phone(p, sheet):
     expect(page.locator("#view-recipe")).to_be_hidden()
     page.click("#plan-row")
     expect(page.locator("#view-plan")).to_be_visible()
-    # Review: cooked goes into the notes, stars from 1 to 5
+    # Review: cooked goes into the notes; no stars any more
     page.click("#plan-review .plan-cooked input")
-    page.locator("#plan-review .star").nth(3).click()
-    expect(page.locator("#plan-review .star.filled")).to_have_count(4)
+    expect(page.locator("#plan-review .star")).to_have_count(0)
     expect(page.locator("#plan-hide-cooked")).to_have_text("Hide cooked")
     page.click("#plan-hide-cooked")
     expect(page.locator("#plan-review .plan-item")).to_have_count(0)
@@ -282,11 +281,10 @@ def test_laptop_second_device(p, sheet):
     expect(page.locator(".recipe-card")).to_have_count(1)
     expect(page.locator("#brand-mark")).to_have_attribute("data-state", "ok")
 
-    # Tõnis rates the same recipe with the keyboard; both ratings are kept
     page.click("#meals-toggle")
     page.click(".recipe-card")
     expect(page.locator("#view-recipe")).to_be_visible()
-    # Tõnis plans it with the keyboard and finds Kadi's stars kept with his
+    # Tõnis plans it with the keyboard
     page.keyboard.press("p")
     expect(page.locator("#toast")).to_contain_text("Added to the cooking plan")
     # Taking it out asks first: "Cancel" keeps it, "OK" takes it out
@@ -300,8 +298,7 @@ def test_laptop_second_device(p, sheet):
     expect(page.locator("#toast")).to_contain_text("Taken out of the plan")
     page.keyboard.press("Escape")
     expect(page.locator("#view-recipe")).to_be_hidden()  # back on the meals
-    expect(page.locator(".card-stars")).to_have_text("★ 4")
-    # Tõnis rates it too, in the plan's review: both ratings are kept
+    expect(page.locator(".card-stars")).to_have_count(0)  # no ratings shown
     page.locator(".recipe-card").first.click()
     expect(page.locator("#view-recipe")).to_be_visible()
     page.keyboard.press("p")
@@ -315,18 +312,12 @@ def test_laptop_second_device(p, sheet):
     page.keyboard.press("p")
     expect(page.locator("#view-plan")).to_be_visible()
     page.click("#plan-shop-all")
-    page.locator("#plan-review .star").nth(4).click()
-    expect(page.locator("#plan-review .star.filled")).to_have_count(5)
     page.click("#plan-finish")
     page.click("#ask-dialog button[value=ok]")
     page.goto(BASE + "#/shopping")
     page.click("#shop-delete")
     page.click("#ask-dialog button[value=ok]")
     page.goto(BASE + "#/")
-    expect(page.locator(".card-stars")).to_have_text("★ 4.5")
-    page.wait_for_timeout(2500)  # sync runs shortly after a change
-    synced = list(sheet.recipes.values())[0]["ratings"]
-    assert set(synced) == {"Kadi", "Tõnis"}, synced
 
     # Kadi's recipe is view-only for Tõnis: no Edit, but "Make my copy"
     show_meals(page)
@@ -466,10 +457,9 @@ def test_laptop_second_device(p, sheet):
     page.click("#owner-filter button:has-text('Everyone')")
     page.select_option("#sort-select", "az")
     expect(page.locator(".recipe-card-title")).to_have_text(["Beef Shakshuka", "Miso Aubergine with Soba", "Spicy Miso Aubergine"])
-    page.select_option("#sort-select", "rating")
-    expect(page.locator(".recipe-card-title").first).to_have_text("Miso Aubergine with Soba")
+    expect(page.locator("#sort-select option")).to_have_text(["Newest", "A–Z"])  # no "Best rated"
     page.reload()  # choice is remembered on this device (the sheet stays open)
-    expect(page.locator("#sort-select")).to_have_value("rating")
+    expect(page.locator("#sort-select")).to_have_value("az")
     expect(page.locator("#filter-panel")).to_be_hidden()  # folded again after reload
     page.keyboard.press("Escape")
     panel = page.locator("#view-browse")

@@ -18,25 +18,26 @@ test("the same text always gives the same random number", () => {
 });
 
 const r = (id, title, extra) => Object.assign({ id: id, title: title, text: "", tags: [], notes: "", ratings: {} }, extra);
-const loved = { K: { stars: 5, at: 1 }, T: { stars: 5, at: 1 } };
-const meh = { K: { stars: 2, at: 1 } };
 
 test("a recipe cooked this week is not suggested first", () => {
   const recipes = [
-    r("a", "Ragu", { ratings: loved, notes: "Cooked 3 Nov 2026" }),
-    r("b", "Dal", { ratings: loved, notes: "Cooked 1 Sep 2026" }),
+    r("a", "Ragu", { notes: "Cooked 3 Nov 2026" }),
+    r("b", "Dal", { notes: "Cooked 1 Sep 2026" }),
   ];
   const list = dailySuggestions(recipes, "2026-11-05");
   assert.equal(list[0].recipe.title, "Dal");
-  assert.equal(list[0].reason, "A favourite, rated 5 ★ · Not cooked in a while");
+  assert.equal(list[0].reason, "Not cooked in a while");
 });
 
-test("loved dishes beat disliked ones, on every day of a month", () => {
-  const recipes = [r("a", "Loved", { ratings: loved }), r("b", "Meh", { ratings: meh })];
+test("old ratings no longer count, and never show in the reason", () => {
+  const recipes = [r("a", "Rated", { ratings: { K: { stars: 5, at: 1 } } }), r("b", "Plain")];
+  let ratedFirst = 0;
   for (let day = 1; day <= 30; day++) {
-    const date = "2026-11-" + String(day).padStart(2, "0");
-    assert.equal(dailySuggestions(recipes, date)[0].recipe.title, "Loved", date);
+    const list = dailySuggestions(recipes, "2026-11-" + String(day).padStart(2, "0"));
+    ratedFirst += list[0].recipe.id === "a" ? 1 : 0;
+    assert.ok(!list.some((item) => item.reason.includes("★")));
   }
+  assert.ok(ratedFirst > 5 && ratedFirst < 25, "both come first on some days: " + ratedFirst);
 });
 
 test("weekend dishes come up on weekends, not on weekdays", () => {

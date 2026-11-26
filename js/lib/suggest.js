@@ -2,10 +2,9 @@
 //
 // The same day gives the same order on both phones (it depends only on
 // the date and the synced recipes), and it changes from day to day.
-// It prefers dishes you rated well and haven't cooked lately, and
+// It prefers dishes you haven't cooked lately, and
 // weekend dishes on weekends.
 
-import { averageRating } from "./recipes.js";
 import { daysBetween } from "./dates.js";
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
@@ -48,12 +47,11 @@ function isWeekendDay(today) {
 export function dailySuggestions(recipes, today) {
   const weekend = isWeekendDay(today);
   const scored = recipes.map(function (recipe) {
-    const rating = averageRating(recipe);
     const cooked = lastCooked(recipe.notes);
     const daysAgo = cooked ? daysBetween(cooked, today) : null;
     const weekendDish = (recipe.tags || []).includes("weekend");
 
-    let score = rating === null ? 3 : rating;
+    let score = 3;
     if (daysAgo !== null && daysAgo < 7) {
       score -= 3; // just had it
     } else if (daysAgo === null || daysAgo >= 21) {
@@ -70,11 +68,6 @@ export function dailySuggestions(recipes, today) {
     const reasons = [];
     if (weekendDish && weekend) {
       reasons.push("Something for the weekend");
-    }
-    if (rating !== null && rating >= 4.5) {
-      reasons.push("A favourite, rated " + (Math.round(rating * 10) / 10) + " ★");
-    } else if (rating !== null && rating >= 4) {
-      reasons.push("Rated " + (Math.round(rating * 10) / 10) + " ★");
     }
     if (daysAgo !== null && daysAgo >= 21) {
       reasons.push("Not cooked in a while");

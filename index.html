@@ -126,7 +126,6 @@
           <select id="sort-select" title="Sort recipes">
             <option value="newest">Newest</option>
             <option value="az">A–Z</option>
-            <option value="rating">Best rated</option>
           </select>
         </label>
       </div>
@@ -187,7 +186,7 @@
         <h2 class="plan-heading">After cooking</h2>
         <button id="plan-hide-cooked" class="tag" type="button" hidden></button>
       </div>
-      <p class="hint">Tick what you cooked, rate it, and add a note for next time.</p>
+      <p class="hint">Tick what you cooked, and add a note for next time.</p>
       <ul id="plan-review" class="plan-list"></ul>
     </section>
   </main>
@@ -266,7 +265,7 @@
     <h1 class="page-title">Settings</h1>
 
     <h3>This phone</h3>
-    <label for="my-name">Your name <span class="hint">marks your recipes and ratings — keep it the same, or you'll lose editing rights to your recipes</span></label>
+    <label for="my-name">Your name <span class="hint">marks your recipes — keep it the same, or you'll lose editing rights to your recipes</span></label>
     <input id="my-name" type="text" autocomplete="given-name" placeholder="e.g. Tõnis">
 
     <h3>Sync with Google Sheet</h3>
@@ -370,11 +369,11 @@
     </form>
   </dialog>
 
-  <!-- Asked once per phone, before the first rating -->
+  <!-- Asked once per phone, before it is first needed -->
   <dialog id="name-dialog" class="dialog">
     <form method="dialog" class="dialog-body" id="name-form">
       <h2>Whose phone is this?</h2>
-      <p class="hint">Your name marks the recipes you add and your star ratings. The other person can view and rate your recipes, and make their own copy to adjust. Use the same name every time.</p>
+      <p class="hint">Your name marks the recipes you add. The other person can view your recipes, and make their own copy to adjust. Use the same name every time.</p>
       <label for="name-input">Your name</label>
       <input id="name-input" type="text" autocomplete="given-name" required>
       <div class="actions">

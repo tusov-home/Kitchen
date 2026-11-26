@@ -8,7 +8,7 @@ import { pantry } from "../pantryState.js";
 import { searchPantry } from "../lib/pantry.js";
 import { itemRow, getPantrySearch } from "./pantry.js";
 import * as storage from "../storage.js";
-import { visibleRecipes, allTags, allOwners, averageRating, kindOf } from "../lib/recipes.js";
+import { visibleRecipes, allTags, allOwners, kindOf } from "../lib/recipes.js";
 import { renderSuggestion, initSuggestion } from "./suggestion.js";
 import { setQueue } from "./recipeQueue.js";
 import { renderPlanRow } from "./plan.js";
@@ -62,7 +62,8 @@ let filterOpen = false;
 let activeTag = "";
 // Owner filter and sort are remembered on this phone.
 let activeOwner = storage.loadSettings().listOwner || "";
-let sortOrder = storage.loadSettings().listSort || "newest";
+// (Sorting by rating is gone: a phone that had it chosen starts at newest.)
+let sortOrder = ["newest", "az"].includes(storage.loadSettings().listSort) ? storage.loadSettings().listSort : "newest";
 
 function rememberView() {
   storage.saveSettings(Object.assign(storage.loadSettings(), { listOwner: activeOwner, listSort: sortOrder }));
@@ -144,18 +145,10 @@ export function renderList() {
     title.textContent = recipe.title;
     link.appendChild(title);
 
-    // Info line: ★ 4.5 · Kadi · quick · weekend
-    const average = averageRating(recipe);
+    // Info line: Kadi · quick · weekend
     const parts = [];
     if (everything && kindOf(recipe) === "sauce") {
       parts.push("Sauce or condiment");
-    }
-    if (average !== null) {
-      const stars = document.createElement("span");
-      stars.className = "card-stars";
-      stars.textContent = "★ " + (Math.round(average * 10) / 10);
-      stars.setAttribute("aria-label", "Rated " + average.toFixed(1) + " of 5");
-      parts.push(stars);
     }
     if (recipe.owner) {
       const owner = document.createElement("span");

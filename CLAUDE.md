@@ -127,8 +127,8 @@ above. If a look-only change turns out bigger than expected, say so.
   the bars above the phone keyboard.
 - Recipe page: a sheet on top of the recipes page, scrolling by itself
   (`#view-recipe`, not `window`); bottom bar with only the jump bar (hidden when it has nothing); edit and copy sit by the title, which wraps beside them for one line
-  only. Tags fold away. Rating, "cooked" and notes happen in the plan's
-  review; shopping happens from the plan.
+  only. Tags fold away. "Cooked" and notes happen in the plan's review (no
+  star ratings: removed 2026-11-26 f, old `ratings` data kept and merged); shopping happens from the plan.
   Pull down from the top closes the recipe. Swipe left = next
   recipe, swipe right = add to the cooking plan, then OK = next, Cancel = undo.
   Servings are set in the plan; a planned recipe shows the planned amounts.
