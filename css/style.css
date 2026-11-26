@@ -1,8 +1,8 @@
-/* Japandi: calm Scandinavian lines with Japanese craft. Materials, not
-   colours: washed stone paper, sumi ink, moss, hinoki wood.
-   Change the look here, in one place. */
+/* Calm colours (moss, hinoki wood, charred wood and rice paper in the
+   dark) with frosted glass panels over a soft glow, friendly rounded
+   shapes and one font, DM Sans. Change the look here, in one place. */
 :root {
-  --bg: #ecede7;          /* stone-washed paper */
+  --bg: #eceee8;          /* washed paper */
   --surface: #f7f7f3;     /* lighter paper for cards and lists */
   --surface-2: #e3e4dd;   /* pressed into the paper: inputs, hovers */
   --text: #2b2c29;        /* sumi ink */
@@ -19,17 +19,16 @@
   --warn: #a9832f;
   --focus: #4f6a8a;       /* aizome indigo */
   --star: #a88b66;
-  --surface-glaze: rgb(250 250 246 / 0.72);
-  --radius-sm: 10px;
-  --radius: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 14px;
+  --radius: 18px;
+  --radius-lg: 24px;
   --tabbar-h: 0rem; /* the page tabs live in the top bar */
   /* One width for everything: pages, sheets and the bars at the bottom
      share the same edges */
   --content-w: 44rem;
   --gutter: 1rem;
-  --font-body: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-title: "Zen Old Mincho", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: var(--font-body);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -51,7 +50,6 @@
     --warn: #d2b06a;
     --focus: #8fa9c9;
     --star: #c4a67e;
-    --surface-glaze: rgb(50 54 49 / 0.55);
   }
 }
 
@@ -73,7 +71,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Titles in the brush-like Mincho serif */
+/* Titles: the same font, bolder and a little tighter */
 h1,
 h2,
 h3,
@@ -81,8 +79,8 @@ h3,
 .recipe-card-title,
 .empty-title {
   font-family: var(--font-title);
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 /* Thin line icons that take the text colour */
@@ -1514,68 +1512,104 @@ body {
 }
 
 /* ---------- Materials ----------
-   Stone carries the content and deep leaf green marks the main action.
-   The texture is drawn by
-   tools/make_textures.py; each has a light and a dark version. */
+   Frosted glass: see-through panels, blurred, over a faint glow of moss,
+   hinoki wood and leaf green with a little grain. Deep leaf green marks
+   the main action. Blur is only used on panels over the page itself
+   (rows, bars); sheets are solid, which keeps scrolling smooth. */
 
 :root {
-  --stone: url("../textures/stone-light.webp");
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-strong: rgb(250 250 246 / 0.78);
+  --glass-edge: rgb(255 255 255 / 0.65);
+  --glass-line: rgb(43 44 41 / 0.08);
+  --glow-moss: rgb(86 101 74 / 0.22);
+  --glow-wood: rgb(168 139 102 / 0.2);
+  --glow-leaf: rgb(47 80 57 / 0.16);
+  --grain-opacity: 0.06;
   --lit-edge: rgb(255 255 255 / 0.7);
-  --drop: rgb(52 48 38 / 0.2);
-  --sheet-shade: rgb(40 38 30 / 0.35);
-  --niche: rgb(52 48 38 / 0.16);
-  --window-light: rgb(255 255 255 / 0.5);
-  --wall-glaze: rgb(236 237 231 / 0.45);
+  --drop: rgb(52 48 38 / 0.12);
+  --sheet-shade: rgb(40 38 30 / 0.3);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --stone: url("../textures/stone-dark.webp");
+    --glass: rgb(44 48 42 / 0.42);
+    --glass-strong: rgb(37 40 36 / 0.82);
+    --glass-edge: rgb(228 226 218 / 0.08);
+    --glass-line: rgb(228 226 218 / 0.07);
+    --glow-moss: rgb(163 179 140 / 0.2);
+    --glow-wood: rgb(196 166 126 / 0.14);
+    --glow-leaf: rgb(47 80 57 / 0.45);
+    --grain-opacity: 0.05;
     --lit-edge: rgb(255 255 255 / 0.06);
-    --drop: rgb(0 0 0 / 0.55);
+    --drop: rgb(0 0 0 / 0.35);
     --sheet-shade: rgb(0 0 0 / 0.5);
-    --niche: rgb(0 0 0 / 0.5);
-    --window-light: rgb(226 224 205 / 0.075);
-    --wall-glaze: rgb(28 30 27 / 0.45);
   }
 }
 
 html {
-  background:
-    linear-gradient(var(--wall-glaze), var(--wall-glaze)),
-    var(--bg) var(--stone) center top / 320px;
+  background: var(--bg);
 }
 
-/* The top bar is the same stone as the wall, with a thin line */
+/* The glow and the grain, fixed behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 32% at 15% 18%, var(--glow-moss), transparent 70%),
+    radial-gradient(40% 30% at 90% 50%, var(--glow-wood), transparent 70%),
+    radial-gradient(55% 35% at 30% 92%, var(--glow-leaf), transparent 70%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The top bar: clear glass, so the glow shows through */
 .topbar {
-  background:
-    linear-gradient(var(--wall-glaze), var(--wall-glaze)),
-    var(--bg) var(--stone) center top / 320px;
+  border-bottom-color: var(--glass-line);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
 }
 
-/* Stone: raised slabs, lit from above */
+/* Glass panels on the pages */
 .all-toggle,
+.suggestion,
+#view-list .suggestion,
+.shop-items,
+.page-dock {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(120%);
+  backdrop-filter: blur(22px) saturate(120%);
+  box-shadow: inset 0 1px 0 var(--lit-edge), 0 8px 24px -16px var(--drop);
+}
+
+/* Inside a sheet (solid already), cards are a light fill, no blur */
 .recipe-card {
-  background:
-    linear-gradient(var(--surface-glaze), var(--surface-glaze)),
-    var(--stone) center / 320px;
-  box-shadow: inset 0 1px 0 var(--lit-edge), 0 6px 12px -7px var(--drop);
+  border: 1px solid var(--glass-line);
+  background: var(--surface-2);
+  box-shadow: none;
 }
 
-/* The suggestion is a niche in the wall: set back, with daylight falling
-   in from the side. */
-.suggestion {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background:
-    radial-gradient(120% 90% at 8% 0%, var(--window-light), transparent 62%),
-    linear-gradient(var(--surface-glaze), var(--surface-glaze)),
-    var(--stone) center / 320px;
-  box-shadow: inset 0 10px 18px -8px var(--niche), inset 0 0 0 1px var(--border), 0 1px 0 var(--lit-edge);
+.sheet-like .shop-items,
+#view-browse .shop-items,
+#view-project .shop-items {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--surface-2);
 }
 
-/* Initials keep their own solid ground on the textured panel */
 .owner-initial {
   background: var(--surface);
 }
@@ -1590,10 +1624,6 @@ html {
   left: 0;
   z-index: 30;
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--border);
-  background:
-    linear-gradient(var(--wall-glaze), var(--wall-glaze)),
-    var(--bg) var(--stone) center top / 320px;
 }
 
 /* Each dock lives outside its page, so it stays put while the page swipes */
@@ -2187,7 +2217,7 @@ a.button:active,
 .suggestion:has(a.suggestion-title:active),
 .suggestion.pressed {
   transform: scale(0.97);
-  box-shadow: inset 0 14px 26px -8px var(--niche), inset 0 0 0 1px var(--border);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 
 /* The recipe sheet rises from below, and sinks back when closed */
@@ -2611,4 +2641,230 @@ body.has-tabbar:has(#timer-strip:not([hidden])) .toast {
   color: var(--muted);
   font-size: 0.92em;
   white-space: nowrap;
+}
+
+/* ---------- Friendly shapes (frosted glass look) ---------- */
+
+/* The bottom bars: one line of glass along the top edge */
+.page-dock {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Page tabs: the active one sits on a soft matcha tile */
+.tab.active {
+  color: var(--accent-text);
+}
+
+.tab.active .tab-icon {
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+}
+
+.tab.active .tab-icon::before {
+  display: none;
+}
+
+.tab-badge {
+  top: 0.15rem;
+  left: calc(50% + 0.6rem);
+}
+
+/* Big, friendly page titles */
+.page-title {
+  font-size: 1.95rem;
+  letter-spacing: -0.02em;
+}
+
+/* Recipes page: hello first */
+.greeting {
+  margin: 0.4rem 0 1rem;
+}
+
+.greeting-when {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.greeting-title {
+  margin: 0.1rem 0 0;
+  font-size: clamp(1.6rem, 7.4vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Rows: an icon tile, a title with a line below, a count */
+.list-title {
+  margin: 0.6rem 0 0;
+}
+
+.all-toggle {
+  gap: 0.9rem;
+  min-height: 4.1rem;
+  padding: 0.6rem 1rem 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+}
+
+.row-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.row-icon .line-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.icon-plan {
+  background: color-mix(in srgb, var(--focus) 16%, transparent);
+  color: var(--focus);
+}
+
+.icon-sauces {
+  background: color-mix(in srgb, var(--wood) 18%, transparent);
+  color: var(--wood);
+}
+
+.row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.row-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.row-sub {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row-count {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* "Need an idea?": a dashed outline, not a panel */
+.suggest-open,
+.suggest-open:hover {
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.suggest-open .row-icon {
+  background: transparent;
+}
+
+/* The suggestion: a compact glass card, not the whole page */
+#view-list .suggestion {
+  flex: none;
+  margin-bottom: 0.15rem;
+  padding: 1.1rem 1.25rem 1rem;
+  border-radius: var(--radius-lg);
+}
+
+#view-list .suggestion::after,
+.suggestion::after {
+  display: none;
+}
+
+#view-list .suggestion-title {
+  margin-top: 0.25rem;
+  font-size: clamp(1.4rem, 6vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+#view-list .suggestion-actions {
+  margin-top: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.suggestion-label {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+/* Inputs: frosted, rounder */
+input[type="text"],
+input[type="search"],
+input[type="url"],
+textarea {
+  border-color: var(--glass-edge);
+  border-radius: var(--radius-sm);
+  background: var(--glass-strong);
+}
+
+/* Buttons and chips a little rounder and bolder */
+.primary,
+.button {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.button {
+  border-color: var(--glass-edge);
+  background: var(--glass-strong);
+}
+
+.tag {
+  border-radius: 12px;
+}
+
+/* Pantry: Have / Low / Out as soft coloured labels */
+.status-pill {
+  border: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.status-low .status-pill {
+  border: none;
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+
+.status-out .status-pill {
+  border: none;
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+
+.shop-items {
+  border-radius: var(--radius);
+}
+
+.shop-item,
+.pantry-item {
+  border-top-color: var(--glass-line);
+}
+
+.shop-section h2 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
 }

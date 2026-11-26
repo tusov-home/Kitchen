@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-26 c
+- New, lighter look: frosted glass panels over a soft glow of moss and hinoki instead of the stone texture, one friendly font (DM Sans), rounder shapes. Same calm colours.
+- Recipes page: a hello ("Thursday evening — What shall we cook, Tõnis?"), and rows with an icon and a preview of the newest dishes. The suggestion card is compact.
+- Pantry: Have, Low and Out are soft green, yellow and terracotta labels.
+
 ## 2026-11-26 b
 - The suggestion card is put away: a quiet "Need an idea?" row takes its place on the recipes page. Tap it (or press I) to see a suggestion; × or I puts it away again. It starts put away each time the app opens.
 

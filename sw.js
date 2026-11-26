@@ -9,7 +9,7 @@
 // below means: always ask the site whether a file changed. Without it, a
 // phone can get a new page together with old code and styling.
 
-const CACHE = "kitchen-app-v24";
+const CACHE = "kitchen-app-v25";
 
 const APP_FILES = [
   "./",
@@ -17,11 +17,9 @@ const APP_FILES = [
   "manifest.webmanifest",
   "css/style.css",
   "fonts/fonts.css",
-  "fonts/zen-old-mincho-latin-400-normal.woff2",
-  "fonts/zen-old-mincho-latin-700-normal.woff2",
-  "fonts/zen-kaku-gothic-new-latin-400-normal.woff2",
-  "fonts/zen-kaku-gothic-new-latin-500-normal.woff2",
-  "fonts/zen-kaku-gothic-new-latin-700-normal.woff2",
+  "fonts/dm-sans-latin-400-normal.woff2",
+  "fonts/dm-sans-latin-500-normal.woff2",
+  "fonts/dm-sans-latin-700-normal.woff2",
   "js/main.js",
   "js/version.js",
   "js/state.js",
@@ -70,8 +68,6 @@ const APP_FILES = [
   "js/ui/toast.js",
   "icons/icon-192.png",
   "icons/enso-mark.png",
-  "textures/stone-light.webp",
-  "textures/stone-dark.webp",
   "icons/favicon-32.png",
 ];
 

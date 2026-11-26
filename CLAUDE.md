@@ -84,25 +84,27 @@ above. If a look-only change turns out bigger than expected, say so.
 - Ownership: whoever adds a recipe owns it; only `canEdit()` in
   `js/lib/recipes.js` decides who may edit. Others view, rate, copy.
 
-## Look and feel (Japandi)
+## Look and feel (frosted glass, since 2026-11-26 c)
 
-- Colours only through the tokens at the top of `css/style.css` (stone,
-  sumi ink, moss, hinoki wood; dark = charred wood + rice paper). No
-  cream + orange, no emoji, thin line SVG icons, titles in Zen Old
-  Mincho, text in Zen Kaku Gothic New (self-hosted in `fonts/`, OFL).
-- Materials give the depth: stone walls and panels lit from above, deep
-  leaf green on main buttons and pop-ups. The texture comes from
-  `tools/make_textures.py` and lives in `textures/` (light + dark). We tried
-  a plant (took too much attention) and timber bars (felt like a game), so
-  no pictures and no wood.
-- The brushed ensō (`icons/enso-mark.png`, used as a CSS mask) is the one
-  signature element inside the app. The app icon on the home screen is a
-  steaming pot in black and white (`tools/make_icons.py` draws all sizes). Keep everything else quiet: no all-caps labels,
-  generous spacing, soft rectangles rather than pills.
+- Calm colours only through the tokens at the top of `css/style.css` (moss,
+  hinoki wood, deep leaf green buttons; dark = charred wood + rice paper).
+  No cream + orange, no emoji, thin line SVG icons. One font: DM Sans
+  (self-hosted in `fonts/`, OFL), titles bold and slightly tight.
+- Materials: frosted glass panels (`--glass`, `backdrop-filter`) over a
+  faint fixed glow of moss, wood and leaf green with a little grain
+  (`body::before/::after`). Blur only on panels over the page (rows, top
+  bar, bottom bars); sheets stay solid so scrolling stays smooth. The stone
+  texture, Mincho serif and large ensō were retired (Tõnis found them heavy).
+- Friendly shapes: big radii (`--radius*`), rows with a tinted icon tile, a
+  title and a muted line below, the count on the right. The active tab sits
+  on a matcha tile. Pantry statuses are tinted labels (green, yellow,
+  terracotta). The small brushed ensō stays as the app mark (sync status).
+- Recipes page starts with a greeting (day + part of day, "What shall we
+  cook, <name>?").
 - Recipes page order: "Need an idea?" row (opens today's suggestion card in
   its place, × puts it away; starts put away) → "Cooking plan" row (only with
-  planned meals) → "Meals" and "Sauces & condiments" rows, filling the
-  phone's height; search and + in the bottom bar (`#list-dock`).
+  planned meals) → "Meals" and "Sauces & condiments" rows, from the
+  top down; search and + in the bottom bar (`#list-dock`).
 - Everything opens the same way, as a sheet on top of the recipes page:
   Meals, Sauces and search results (one sheet, `#view-browse`, addresses
   `#/meals`, `#/sauces`, `#/search`, Filter at its top; search also lists

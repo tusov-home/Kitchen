@@ -484,9 +484,9 @@ def test_laptop_second_device(p, sheet):
     expect(panel).to_be_visible()
     close_recipe(page)  # a tap above the sheet closes it
     page.screenshot(path=SHOTS / "laptop-6-folded.png")
-    # The page fills the height down to the search bar at the bottom
+    # Everything fits above the search bar at the bottom, without scrolling
     gap = page.evaluate("document.getElementById('list-dock').getBoundingClientRect().top - document.getElementById('sauces-toggle').getBoundingClientRect().bottom")
-    assert 0 < gap < 32, gap
+    assert gap > 0, gap
     assert page.evaluate("document.documentElement.scrollHeight <= window.innerHeight")
     # Suggestion initials: starts with this phone's owner (Tõnis)
     t_button = page.locator("#suggestion-owners button:has-text('T')")

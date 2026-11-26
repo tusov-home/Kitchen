@@ -6,7 +6,7 @@
   <title>Kitchen</title>
   <meta name="description" content="Our household recipe book: save recipes worked out with Claude and cook them again.">
   <!-- Phone status bar matches the page background (light and dark) -->
-  <meta name="theme-color" content="#ecede7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#eceee8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1c1e1b" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -54,11 +54,17 @@
 
   <!-- List of recipes -->
   <main id="view-list" class="view">
+    <!-- A friendly hello: the day and part of the day, and the question -->
+    <div class="greeting">
+      <p id="greeting-when" class="greeting-when"></p>
+      <p id="greeting-title" class="greeting-title">What shall we cook?</p>
+    </div>
+
     <!-- A suggestion only when asked for: the button opens the card -->
     <h2 id="suggest-head" class="list-title suggest-head" hidden>
       <button id="suggest-open" class="all-toggle suggest-open" type="button" title="Suggest something to cook (I)">
-        <span>Need an idea? <span class="hint">Suggest something to cook</span></span>
-        <svg class="line-icon all-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.7 5.1A7.8 7.8 0 1 1 7.2 5.9L8.9 4.5"/><path d="M4.6 5L8.9 4.5L7.4 8.6"/></svg>
+        <span class="row-icon" aria-hidden="true"><svg class="line-icon" viewBox="0 0 24 24" focusable="false"><path d="M15.7 5.1A7.8 7.8 0 1 1 7.2 5.9L8.9 4.5"/><path d="M4.6 5L8.9 4.5L7.4 8.6"/></svg></span>
+        <span class="row-text"><span class="row-title">Need an idea?</span><span class="row-sub">Suggest something to cook</span></span>
       </button>
     </h2>
     <section id="suggestion" class="suggestion" aria-labelledby="suggestion-label" hidden>
@@ -84,20 +90,24 @@
     <!-- Everything else opens as a sheet on top -->
     <h2 id="plan-head" class="list-title" hidden>
       <a id="plan-row" href="#/plan" class="all-toggle plan-row" title="Open the cooking plan (P)">
-        <span>Cooking plan <span id="plan-count" class="hint"></span></span>
+        <span class="row-icon icon-plan" aria-hidden="true"><svg class="line-icon" viewBox="0 0 24 24" focusable="false"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span>
+        <span class="row-text"><span class="row-title">Cooking plan</span><span class="row-sub">Planned meals</span></span>
+        <span id="plan-count" class="row-count"></span>
         <svg class="line-icon all-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg>
       </a>
     </h2>
     <h2 id="meals-head" class="list-title">
       <a id="meals-toggle" href="#/meals" class="all-toggle" title="Open meals (A)">
-        <span>Meals <span id="recipe-count" class="hint"></span></span>
-        <svg class="line-icon all-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg>
+        <span class="row-icon icon-meals" aria-hidden="true"><svg class="line-icon" viewBox="0 0 24 24" focusable="false"><path d="M5 10h14v6.5a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 16.5z"/><path d="M3 10h18M10 6.5h4"/></svg></span>
+        <span class="row-text"><span class="row-title">Meals</span><span id="meals-sub" class="row-sub"></span></span>
+        <span id="recipe-count" class="row-count"></span>
       </a>
     </h2>
     <h2 id="sauces-head" class="list-title">
       <a id="sauces-toggle" href="#/sauces" class="all-toggle" title="Open sauces and condiments (S)">
-        <span>Sauces &amp; condiments <span id="sauce-count" class="hint"></span></span>
-        <svg class="line-icon all-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg>
+        <span class="row-icon icon-sauces" aria-hidden="true"><svg class="line-icon" viewBox="0 0 24 24" focusable="false"><path d="M12 4c3 4 5.5 6.8 5.5 10a5.5 5.5 0 0 1-11 0C6.5 10.8 9 8 12 4z"/></svg></span>
+        <span class="row-text"><span class="row-title">Sauces &amp; condiments</span><span id="sauces-sub" class="row-sub"></span></span>
+        <span id="sauce-count" class="row-count"></span>
       </a>
     </h2>
   </main>
@@ -282,7 +292,7 @@
     <p class="hint">Recipes are saved on this device. If sync is set up, they are also stored in your own Google Sheet, reached through the web app link: anyone with that link can read and change the recipes, so only share it with each other. Nothing else is sent anywhere, and there is no tracking. To delete everything, delete the recipes here and the Sheet in Google Drive.</p>
 
     <p class="hint version" id="app-version"></p>
-    <p class="hint version">Fonts: Zen Old Mincho and Zen Kaku Gothic New by Yoshimichi Ohira (SIL Open Font License).</p>
+    <p class="hint version">Font: DM Sans by Colophon Foundry (SIL Open Font License).</p>
   </main>
 
   <!-- One recipe -->

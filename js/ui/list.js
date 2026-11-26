@@ -11,6 +11,7 @@ import * as storage from "../storage.js";
 import { visibleRecipes, allTags, allOwners, averageRating, kindOf } from "../lib/recipes.js";
 import { renderSuggestion, initSuggestion } from "./suggestion.js";
 import { setQueue } from "./recipeQueue.js";
+import { getMyName } from "./name.js";
 import { renderPlanRow } from "./plan.js";
 
 const searchInput = document.getElementById("search");
@@ -33,6 +34,29 @@ const browseTitle = document.getElementById("browse-title");
 const welcome = document.getElementById("welcome");
 const mealsHead = document.getElementById("meals-head");
 const saucesHead = document.getElementById("sauces-head");
+const mealsSub = document.getElementById("meals-sub");
+const saucesSub = document.getElementById("sauces-sub");
+const greetingWhen = document.getElementById("greeting-when");
+const greetingTitle = document.getElementById("greeting-title");
+
+// "Thursday evening" and "What shall we cook, Tõnis?"
+function renderGreeting() {
+  const now = new Date();
+  const hour = now.getHours();
+  const part = hour < 5 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : hour < 22 ? "evening" : "night";
+  greetingWhen.textContent = now.toLocaleDateString("en-GB", { weekday: "long" }) + " " + part;
+  const name = getMyName();
+  greetingTitle.textContent = name ? "What shall we cook, " + name + "?" : "What shall we cook?";
+}
+
+// A taste of what's in a row: the three newest names.
+function preview(recipes) {
+  const names = visibleRecipes(recipes, "", "", { sort: "newest" }).map((recipe) => recipe.title);
+  if (names.length === 0) {
+    return "None yet";
+  }
+  return names.slice(0, 3).join(", ") + (names.length > 3 ? "…" : "");
+}
 
 // What the sheet shows: "meal", "sauce", "search" (from the recipes page) or
 // "pantry" (search from the pantry page). Set by the address.
@@ -187,6 +211,9 @@ export function renderList() {
   const sauces = all.length - meals.length;
   recipeCount.textContent = String(meals.length);
   sauceCount.textContent = String(sauces);
+  mealsSub.textContent = preview(meals);
+  saucesSub.textContent = preview(all.filter((recipe) => kindOf(recipe) === "sauce"));
+  renderGreeting();
   browseTitle.textContent = searching ? "Search" : openKind === "sauce" ? "Sauces & condiments" : "Meals";
 
   // Filter panel: open on request; it also stays open while a filter is
