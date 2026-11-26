@@ -192,10 +192,22 @@ def test_phone(p, sheet):
     expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
     expect(page.locator("#suggestion-reason")).to_have_text("4 servings")
     page.screenshot(path=SHOTS / "phone-plan-card.png")
-    # × puts the card away (it must not open the recipe underneath)
-    page.tap("#suggestion-close")
+    # The card closes like a sheet: pull it down...
+    page.wait_for_timeout(400)
+    box = page.locator("#suggestion").bounding_box()
+    swipe_down(page, box["y"] + 30, box["y"] + 230, x=box["x"] + box["width"] / 2)
     expect(page.locator("#suggestion")).to_be_hidden()
-    expect(page.locator("#view-recipe")).to_be_hidden()
+    expect(page.locator("#view-recipe")).to_be_hidden()  # it didn't open the dish
+    # ... tap beside it ...
+    open_suggestion(page)
+    page.tap(".greeting")
+    expect(page.locator("#suggestion")).to_be_hidden()
+    # ... or phone Back
+    open_suggestion(page)
+    expect(page).to_have_url(re.compile("#/idea$"))
+    page.go_back()
+    expect(page.locator("#suggestion")).to_be_hidden()
+    expect(page.locator("#suggest-open")).to_be_visible()
     page.click("#plan-row")
     expect(page.locator("#view-plan")).to_be_visible()
     # Review: cooked goes into the notes; no stars any more
@@ -395,8 +407,13 @@ def test_laptop_second_device(p, sheet):
     expect(page.locator("#suggest-open")).to_be_visible()
     page.keyboard.press("i")
     expect(suggestion).to_be_visible()
-    page.click("#suggestion-close")
+    page.keyboard.press("i")
     expect(suggestion).to_be_hidden()
+    page.keyboard.press("i")
+    expect(suggestion).to_be_visible()
+    page.keyboard.press("Escape")  # Esc closes it, like a sheet
+    expect(suggestion).to_be_hidden()
+    expect(page.locator("#view-list")).to_be_visible()
     open_suggestion(page)
     expect(page.locator("#suggestion-label")).to_contain_text("Suggestion for")
     first = page.locator("#suggestion-link").inner_text()
@@ -421,7 +438,8 @@ def test_laptop_second_device(p, sheet):
     page.keyboard.press("Escape")
     expect(page.locator("#view-browse")).to_be_hidden()
     expect(page.locator("#search")).to_have_value("")
-    expect(suggestion).to_be_visible()
+    expect(suggestion).to_be_hidden()  # closing a sheet puts the card away too
+    open_suggestion(page)
     # Open the suggested recipe
     picked = page.locator("#suggestion-link").inner_text()
     page.click("#suggestion")
@@ -484,6 +502,7 @@ def test_laptop_second_device(p, sheet):
     assert gap > 0, gap
     assert page.evaluate("document.documentElement.scrollHeight <= window.innerHeight")
     # Suggestion initials: starts with this phone's owner (Tõnis)
+    open_suggestion(page)
     t_button = page.locator("#suggestion-owners button:has-text('T')")
     k_button = page.locator("#suggestion-owners button:has-text('K')")
     expect(page.locator("#suggestion-owners button")).to_have_text(["T", "K"])
@@ -642,7 +661,7 @@ def test_shopping_shared(p, sheet):
     print("shopping shared: ok")
 
 
-SHEETS = "#view-recipe:not([hidden]), #view-plan:not([hidden]), #view-browse:not([hidden]), #view-project:not([hidden])"
+SHEETS = "#view-recipe:not([hidden]), #view-plan:not([hidden]), #view-browse:not([hidden])"
 
 
 def close_recipe(page):
@@ -953,7 +972,8 @@ def test_pantry_tabs(p, sheet):
     # Narrow phones: nothing sticks out sideways
     for width in (340, 360):
         page.set_viewport_size({"width": width, "height": 800})
-        for tab in ("list", "shopping", "pantry", "projects"):
+        expect(page.locator("#tabbar .tab")).to_have_count(4)  # Recipes, Shopping, Pantry, Settings
+        for tab in ("list", "shopping", "pantry", "settings"):
             page.click(f".tab[data-tab={tab}]")
             assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), (tab, width)
 
@@ -969,9 +989,9 @@ def test_pantry_tabs(p, sheet):
     )
     other = laptop.new_page()
     watch_errors(other, errors)
-    other.goto(BASE + "#/projects")
-    expect(other.locator("#view-projects")).to_be_visible()
-    # Keyboard: → to Pantry... ← back to Shopping
+    other.goto(BASE + "#/settings")
+    expect(other.locator("#view-settings")).to_be_visible()
+    # Keyboard: ← from Settings to Pantry (no Projects page any more)
     other.keyboard.press("ArrowLeft")
     expect(other.locator("#view-pantry")).to_be_visible()
     expect(other.locator("#pantry-sections .pantry-item")).to_have_count(30)
@@ -981,136 +1001,6 @@ def test_pantry_tabs(p, sheet):
 
     assert not errors, errors
     print("pantry, tabs: ok")
-
-
-def test_projects(p, sheet):
-    """Projects on the Home tab: steps, things to buy, status; merged between devices."""
-    errors = []
-
-    def device(name, **options):
-        ctx = p.chromium.launch().new_context(**options)
-        ctx.route(SHEET_URL, sheet.handle)
-        ctx.add_init_script(
-            f"if (!localStorage.getItem('kitchen.settings.v1')) localStorage.setItem('kitchen.settings.v1', JSON.stringify({{syncUrl: '{SHEET_URL}', myName: '{name}'}}))"
-        )
-        page = ctx.new_page()
-        watch_errors(page, errors)
-        page.goto(BASE)
-        expect(page.locator("#brand-mark")).to_have_attribute("data-state", "ok")
-        return page
-
-    page = device("Kadi", **p.devices["Pixel 7"])
-    # The last tab opens Projects, with no chores in sight
-    open_tab(page, "projects")
-    expect(page.locator("#view-projects")).to_be_visible()
-    expect(page.locator(".tab.active .tab-label")).to_have_text("Projects")
-    expect(page.locator("#projects-empty")).to_be_visible()
-
-    # New project → opens straight away
-    page.click("#project-add")
-    assert page.evaluate("document.activeElement.tagName") == "H2", "keyboard must stay closed"
-    page.fill("#project-title-input", "Hang hallway shelf")
-    page.select_option("#project-effort", "evening")
-    page.click("#project-form button[value=save]")
-    expect(page.locator("#view-project")).to_be_visible()
-    expect(page.locator("#project-title")).to_have_text("Hang hallway shelf")
-    expect(page.locator("#project-meta")).to_contain_text("An evening · Anyone")
-    expect(page.locator("#project-status .segment.active")).to_contain_text("Idea")
-
-    # Steps
-    for step in ("Buy wall plugs", "Drill holes", "Hang shelf"):
-        page.fill("#project-step-input", step)
-        page.keyboard.press("Enter")
-    expect(page.locator("#project-steps .shop-name")).to_have_text(["Buy wall plugs", "Drill holes", "Hang shelf"])
-    page.click("#project-steps .shop-item:has-text('Buy wall plugs') .shop-check")
-    expect(page.locator("#project-progress")).to_have_text("1 of 3 done")
-    # First ticked step: work has started
-    expect(page.locator("#project-status .segment.active")).to_contain_text("Doing")
-
-    # Things to buy → shopping list → ticking there marks them bought
-    for item in ("8 wall plugs", "Spirit level"):
-        page.fill("#project-material-input", item)
-        page.keyboard.press("Enter")
-    expect(page.locator("#project-to-shopping")).to_have_text("Add 2 to shopping list")
-    page.click("#project-to-shopping")
-    expect(page.locator("#project-to-shopping")).to_be_hidden()
-    expect(page.locator("#project-materials")).to_contain_text("On the shopping list")
-    # Notes save by themselves
-    page.fill("#project-notes", "Shelf is 80 cm, concrete wall")
-    page.locator("#project-title").click()
-    page.screenshot(path=SHOTS / "phone-9-project.png", full_page=True)
-
-    open_tab(page, "shopping")
-    expect(page.locator("#view-shopping .shop-item", has_text="wall plugs")).to_contain_text("Hang hallway shelf")
-    page.click("#view-shopping .shop-item:has-text('wall plugs') .shop-check")
-
-    # Back to Home: it remembers Projects
-    open_tab(page, "projects")
-    expect(page.locator("#view-projects")).to_be_visible()
-    card = page.locator(".project-card", has_text="Hang hallway shelf")
-    expect(card).to_contain_text("1 of 3 steps · 1 to buy")
-    bar = card.locator(".progress-fill").evaluate("el => el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width")
-    assert 0.3 < bar < 0.37, bar
-    expect(page.locator(".project-group.group-doing h2")).to_have_text("In progress (1)")
-
-    # A second project, as an idea
-    page.click("#project-add")
-    page.fill("#project-title-input", "Herb box for the balcony")
-    page.select_option("#project-who", "Kadi")
-    page.click("#project-form button[value=save]")
-    expect(page.locator("#view-project")).to_be_visible()
-    expect(page.locator("#view-projects")).to_be_visible()  # a sheet on top of the list
-    close_recipe(page)
-    expect(page.locator(".project-group.group-idea")).to_contain_text("Herb box for the balcony")
-    # Coming back must not replay an old slide animation
-    assert page.evaluate("document.getElementById('view-projects').className") == "view", "stale slide class"
-    page.screenshot(path=SHOTS / "phone-10-projects.png", full_page=True)
-    for width in (340, 360):
-        page.set_viewport_size({"width": width, "height": 800})
-        assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), width
-    page.set_viewport_size({"width": 412, "height": 915})
-    page.wait_for_timeout(2500)  # sync
-
-    # The laptop: sees the project, adds a step while the phone ticks one
-    laptop = device("Tõnis", viewport={"width": 1366, "height": 768})
-    laptop.goto(BASE + "#/projects")
-    laptop.click(".project-card:has-text('Hang hallway shelf')")
-    expect(laptop.locator("#project-notes")).to_have_value("Shelf is 80 cm, concrete wall")
-    expect(laptop.locator("#project-materials .shop-item.checked")).to_contain_text("8 wall plugs")
-    laptop.fill("#project-step-input", "Fill old holes")
-    laptop.keyboard.press("Enter")
-    page.click(".project-card:has-text('Hang hallway shelf')")
-    page.click("#project-steps .shop-item:has-text('Drill holes') .shop-check")
-    laptop.wait_for_timeout(2500)
-    page.wait_for_timeout(2500)
-    page.evaluate("window.dispatchEvent(new Event('online'))")  # sync now
-    expect(page.locator("#project-steps .shop-name")).to_have_text(["Buy wall plugs", "Drill holes", "Hang shelf", "Fill old holes"])
-    expect(page.locator("#project-progress")).to_have_text("2 of 4 done")
-    laptop.evaluate("window.dispatchEvent(new Event('online'))")
-    expect(laptop.locator("#project-progress")).to_have_text("2 of 4 done")
-
-    # Keyboard on the laptop: E edits, Esc goes back; marking done
-    laptop.locator("#project-title").click()  # leave the step box first
-    laptop.keyboard.press("e")
-    expect(laptop.locator("#project-dialog")).to_be_visible()
-    laptop.keyboard.press("Escape")
-    laptop.click("#project-status .segment[data-status=done]")
-    expect(laptop.locator("#toast")).to_contain_text("Well done")
-    laptop.keyboard.press("Escape")
-    expect(laptop.locator("#view-projects")).to_be_visible()
-    expect(laptop.locator(".project-group.group-done")).to_contain_text("Hang hallway shelf")
-    laptop.screenshot(path=SHOTS / "laptop-6-projects.png")
-    # Settings is the page after Projects: → (or a swipe) gets there
-    laptop.goto(BASE + "#/projects")
-    expect(laptop.locator("#view-projects")).to_be_visible()
-    laptop.keyboard.press("ArrowRight")
-    expect(laptop.locator("#view-settings")).to_be_visible()
-    expect(laptop.locator(".tab[data-tab=settings]")).to_have_attribute("aria-current", "page")
-    laptop.keyboard.press("ArrowLeft")
-    expect(laptop.locator("#view-projects")).to_be_visible()
-
-    assert not errors, errors
-    print("projects: ok")
 
 
 def test_add_from_recipe(p):
@@ -1505,8 +1395,11 @@ def test_recipe_swipe(p):
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] - 20)  # between
     expect(title).to_have_text(shown)
     close_recipe(page)
+    open_suggestion(page)  # closing the recipe put the card away
     page.wait_for_timeout(500)
+    box = page.locator("#suggestion").bounding_box()
     page.mouse.click(box["x"] + 24, box["y"] + box["height"] - 20)  # where "back" would be
+    expect(page.locator("#view-recipe")).to_be_visible()
     expect(title).to_have_text(shown)
     page.wait_for_timeout(400)
     swipe(page, 330, 120)
@@ -1759,7 +1652,6 @@ def main():
             test_laptop_second_device(p, sheet)
             test_shopping_shared(p, sheet)
             test_pantry_tabs(p, sheet)
-            test_projects(p, sheet)
             test_installable_and_offline(p)
             test_add_from_recipe(p)
             test_meals_and_sauces(p)

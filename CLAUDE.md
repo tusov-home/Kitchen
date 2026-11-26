@@ -6,7 +6,7 @@ explains the app itself (features, files, shortcuts, sync setup).
 ## The app and the people
 
 - Household app for Tõnis and his wife Kristiina: recipe book, shared
-  shopping list, pantry and home improvement projects.
+  shopping list and pantry (a Projects page was removed 2026-11-26 g).
 - Live at https://tusov-home.github.io/Kitchen/ (GitHub Pages, deployed
   from branch `main`, folder `/`). Installed as an app on both phones.
 - Devices: Tõnis has an Android phone (Chrome) and a Windows laptop
@@ -71,15 +71,15 @@ above. If a look-only change turns out bigger than expected, say so.
   `apps-script/Code.gs`. Never rename storage keys or fields without a
   migration; old data must keep loading.
 - `Code.gs` is field-agnostic: one Sheet tab per collection (`Recipes`,
-  `shopping`, `pantry`, `pantry-sections`, `plan`, `projects`), each item
+  `shopping`, `pantry`, `pantry-sections`, `plan`), each item
   stored as JSON. The plan is one item (id `current`) whose meals merge
-  entry by entry. A `chores`
-  tab may remain from a removed feature; the app no longer reads it.
+  entry by entry. `chores` and `projects` tabs may remain from removed
+  features; the app no longer reads them.
   New fields and new collections need **no script change**. If a change
   ever does need it, say so clearly — Tõnis has to paste it by hand.
 - Merging: the newest version of an item wins (`updatedAt`), but maps of
   timestamped entries (`{ key: { …, at } }` — ratings, shopping items,
-  project steps/materials) merge entry by entry. Deletions are kept as
+  plan meals) merge entry by entry. Deletions are kept as
   `deleted` markers so they reach the other phone.
 - Ownership: whoever adds a recipe owns it; only `canEdit()` in
   `js/lib/recipes.js` decides who may edit. Others view, rate, copy.
@@ -103,7 +103,8 @@ above. If a look-only change turns out bigger than expected, say so.
 - Recipes page: only the day ("Thursday evening") at the top; everything
   tappable sits at the bottom, in thumb reach (`.greeting` pushes it down).
 - Recipes page order: "Need an idea?" row (opens today's suggestion card in
-  its place, × puts it away; starts put away) → "Cooking plan" row (only with
+  its place at `#/idea`; it closes like a sheet: pull down, tap beside,
+  Back, Esc; no ×; starts put away) → "Cooking plan" row (only with
   planned meals) → "Meals" and "Sauces & condiments" rows, at the
   bottom; search and + in the bottom bar (`#list-dock`).
 - Everything opens the same way, as a sheet on top of the recipes page:
@@ -113,13 +114,11 @@ above. If a look-only change turns out bigger than expected, say so.
   pantry's bottom bar is the same search (`#/pantry/search`): the sheet lies
   on the pantry page, pantry items first; + or Enter adds to the pantry, the plan, a recipe.
   A recipe lies on the sheet it came from and closes back to it (`under` in
-  `main.js`). One project is a sheet on top of the projects page. Closing:
-  pull down, tap above, Back, Esc.
+  `main.js`). Closing: pull down, tap above, Back, Esc.
 - One width everywhere: `--content-w` and `--gutter` set the edges of pages,
   sheets and bottom bars alike. Type-in fields in bottom bars use the
   shopping style (`.shop-add`: plain input + `.button`).
-- Pages, swipeable in this order: Recipes, Shopping, Pantry, Projects,
-  Settings (all icons in the top bar).
+- Pages, swipeable in this order: Recipes, Shopping, Pantry, Settings (all icons in the top bar).
 - The suggestion card (only when asked for): tapping anywhere opens the dish; an unusable arrow is
   hidden. After the plan is shopped for, it steps through planned meals.
 - Main actions live in a bar at the bottom of every page (`.page-dock`).

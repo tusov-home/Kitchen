@@ -1,4 +1,4 @@
-// Page icons in the top bar: Recipes · Shopping · Pantry · Projects · Settings. Tap a tab, swipe
+// Page icons in the top bar: Recipes · Shopping · Pantry · Settings. Tap a tab, swipe
 // left/right anywhere on a page, or press ← / → on the laptop.
 import { go, goBack } from "./router.js";
 import * as storage from "../storage.js";
@@ -7,18 +7,17 @@ export const TABS = [
   { id: "list", screens: ["list"], hash: () => "#/" },
   { id: "shopping", screens: ["shopping"], hash: () => "#/shopping" },
   { id: "pantry", screens: ["pantry"], hash: () => "#/pantry" },
-  { id: "projects", screens: ["projects"], hash: () => "#/projects" },
   { id: "settings", screens: ["settings"], hash: () => "#/settings" },
 ];
 
 // Pages opened from a tab still light up its tab.
-const BELONGS_TO = { recipe: "list", project: "projects", plan: "list", browse: "list" };
+const BELONGS_TO = { recipe: "list", plan: "list", browse: "list" };
 
 // Sheets lie on top of a page: on the recipes page a list (meals, sauces,
 // search), the cooking plan, and a recipe (which may lie on one of the
-// others); on the projects page, one project.
+// others).
 export function isSheet(screen) {
-  return screen === "recipe" || screen === "plan" || screen === "browse" || screen === "project";
+  return screen === "recipe" || screen === "plan" || screen === "browse";
 }
 
 const tabbar = document.getElementById("tabbar");
@@ -82,7 +81,7 @@ function tabOf(screen) {
   return index !== -1 ? TABS[index].id : BELONGS_TO[screen] || null;
 }
 
-// Moving between tabs (tabId: "list", "shopping", "pantry", "projects").
+// Moving between tabs (tabId: "list", "shopping", "pantry", "settings").
 // To keep the phone's Back button sensible: from Recipes, a tab opens on
 // top (Back returns to Recipes); between the other tabs, the page is
 // swapped (Back still returns to Recipes); going to Recipes steps back.
@@ -100,7 +99,7 @@ export function goToTab(tabId) {
   const fromIndex = tabIndex(from);
   swipeDirection = fromIndex === -1 ? 0 : targetIndex > fromIndex ? 1 : -1;
   if (tabId === "list" || (!isTabScreen(from) && tabOf(from) === tabId)) {
-    // Back to Recipes, or from a project page back to its list.
+    // Back to Recipes, or from a sheet back to the page under it.
     goBack(target.hash());
   } else if (isSheet(from) || (isTabScreen(from) && from !== "list")) {
     // Leaving a recipe closes it: Back and swiping lead to Recipes, not to it.

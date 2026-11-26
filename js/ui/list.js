@@ -265,8 +265,9 @@ export function focusSearch() {
 }
 
 // onSearch: called on every change of the search text, after the redraw.
-export function initList(onSearch) {
-  initSuggestion();
+// suggestionControls: { open, close } for the suggestion card.
+export function initList(onSearch, suggestionControls) {
+  initSuggestion(suggestionControls);
   searchInput.addEventListener("input", function () {
     renderList();
     onSearch(searchInput.value.trim());

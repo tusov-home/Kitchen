@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-26 g
+- The suggestion card closes like the other sheets: pull it down, tap beside it, phone Back or Esc. The × is gone.
+- The Projects page is gone; the app is recipes, shopping and pantry. Old projects stay in the Google Sheet, unread.
+
 ## 2026-11-26 f
 - Star ratings are gone: no stars on recipe cards or in the plan's review, no "Best rated" sort, and the suggestion no longer uses them. Old ratings stay in the saved data, unseen.
 

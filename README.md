@@ -1,6 +1,6 @@
 # Kitchen
 
-Our household kitchen app: recipe book, shopping list, pantry and home projects. When a recipe worked out with Claude is just how we want it, we paste it here, so we can find it again and cook it exactly the same way.
+Our household kitchen app: recipe book, shopping list and pantry. When a recipe worked out with Claude is just how we want it, we paste it here, so we can find it again and cook it exactly the same way.
 
 **Open it:** https://tusov-home.github.io/Kitchen/
 
@@ -22,11 +22,10 @@ Kitchen lives in the `tusov-home` organization so it has its own web address. Pa
 - **Cook it:** open the recipe. Ticking it as cooked in the plan's review adds the date to the notes; **Edit** lets you change anything and add notes ("less chilli next time").
 - **Servings:** use **− / +** on a recipe to cook for more or fewer people. Ingredient amounts change (highlighted); the method stays as written. The base number comes from "Serves 2" in the text, or set it in **Edit → Servings**. Without it, the stepper multiplies (×½, ×1½, ×2 …).
 - **Owners:** whoever adds a recipe owns it, and only they can edit or delete it. The other person can view it, or tap **Make my copy** to adjust it as their own recipe; the copy links back to the original. This is a household convenience, not real security: it trusts the name each phone is set to, so keep your name the same.
-- **Pages:** the icons in the top bar switch between **Recipes**, **Shopping**, **Pantry**, **Projects** and **Settings**. Swipe left or right to move between them: the page follows your finger, and a short swipe or quick flick is enough (start a little away from the screen edge, which Android uses for Back). The small numbers show what needs attention.
+- **Pages:** the icons in the top bar switch between **Recipes**, **Shopping**, **Pantry** and **Settings**. Swipe left or right to move between them: the page follows your finger, and a short swipe or quick flick is enough (start a little away from the screen edge, which Android uses for Back). The small numbers show what needs attention.
 - **Pantry categories:** tap **Categories** on the Pantry page (or press C) to add, rename, reorder and remove them; they sync between phones. Removing one moves its items to **Other**, which always stays. To move an item, tap its name.
 - **Pantry:** what you have at home. Tap **Have** to mark something **Low**, again for **Out**. **Restock: add … to shopping** (at the bottom) puts everything low or out on the list, and ticking it off while shopping marks it as **Have** again. Shopping lists made from recipes put things you have under **Check you have** (the pantry doesn't know amounts, so they're not removed). Tap a name to rename it, move it to another section or delete it. The bar at the bottom is the same search as on the recipes page, but with pantry items first and recipes after them; **+** (or Enter) adds what you typed to the pantry.
-- **Projects:** home improvements with no deadline. **+ Add project**, then add **steps** (tick them off as you go) and **things to buy** (**Add to shopping list** puts them on the shared list; ticking them off there marks them bought). Set the status with 💡 Idea / 🔨 Doing / ✅ Done, and keep measurements or links in **Notes**, which save by themselves. A project opens as a sheet on top of the list; close it like a recipe (pull down, tap above, Back or Esc). You can both work on the same project at once.
-- **Today's suggestion:** only when you want one: tap **Need an idea?** at the top of the recipes page (or press I). The card shows one dish to cook today and why it was picked; **×** (or I) puts it away, and it starts put away each time the app opens. Below it are the rows **Meals** and **Sauces & condiments**; tap one to open its list (or press A or S on the laptop). Search and **+** sit in the bar at the bottom. It changes daily, favours dishes you haven't cooked lately (it reads the "Cooked …" dates in the notes) and weekend dishes on weekends. The clockwise arrow in its corner shows another idea, and the counterclockwise arrow goes back. The initials in its corner (**T**, **K**) choose whose recipes it picks from: both on means all recipes, and one always stays on. Each phone starts with its own person and remembers your choice, so the two phones can show different dishes. Tap anywhere on the card to open the dish. Once the cooking plan is shopped for, the card shows the planned meals instead ("From the cooking plan: 1 of 3", still-to-cook first), and the arrows step through them.
+- **Today's suggestion:** only when you want one: tap **Need an idea?** at the top of the recipes page (or press I). The card shows one dish to cook today and why it was picked; it closes like the sheets: pull it down, tap beside it, phone Back, Esc or I again. It starts put away each time the app opens. Below it are the rows **Meals** and **Sauces & condiments**; tap one to open its list (or press A or S on the laptop). Search and **+** sit in the bar at the bottom. It changes daily, favours dishes you haven't cooked lately (it reads the "Cooked …" dates in the notes) and weekend dishes on weekends. The clockwise arrow in its corner shows another idea, and the counterclockwise arrow goes back. The initials in its corner (**T**, **K**) choose whose recipes it picks from: both on means all recipes, and one always stays on. Each phone starts with its own person and remembers your choice, so the two phones can show different dishes. Tap anywhere on the card to open the dish. Once the cooking plan is shopped for, the card shows the planned meals instead ("From the cooking plan: 1 of 3", still-to-cook first), and the arrows step through them.
 - **Owner, tags and sorting:** open a list and tap **Filter** at its top (or press F). Tap a name to see only that person's recipes, a tag to narrow down, and **Sort** for Newest or A–Z. Each phone remembers its sort order.
 - **Shopping list:** recipes come from the cooking plan, each at its planned servings. The list groups everything by shop section; tick things off as you buy them, and they fold away under **Ticked**. **Remove ticked** and **Start over** are at the bottom, with the box for adding anything else.
 - **Swipe through recipes:** on an open recipe, swipe left for the next one, or right to add it to the cooking plan; OK on the notice brings the next, and **Cancel** takes it out again. The order follows the list you came from, or today's ideas if you opened the suggestion. Pull down from the top, tap above it, or use Back to return to the list. On the laptop: → and ←.
@@ -87,11 +86,9 @@ Then in Kitchen: **Settings (last icon in the top bar) → Import from file** an
 | `I` / `M` | Jump to ingredients / method | recipe |
 | `Ctrl+S` | Save | edit form |
 | `Esc` | Back / cancel | recipe, edit form |
-| `←` / `→` | Previous / next page | Recipes, Shopping, Pantry, Projects |
+| `←` / `→` | Previous / next page | Recipes, Shopping, Pantry, Settings |
 | `N` or `/` | Search or add an item | Pantry |
-| `N` | Add a project | Projects |
 | `C` | Edit categories | Pantry |
-| `E` | Edit project | a project |
 | `L` | Open shopping list | list, recipe |
 | `X` | Stop a ringing timer | everywhere |
 | `?` | Show all shortcuts | everywhere |
@@ -138,9 +135,8 @@ css/style.css         the look (colour tokens, light + dark)
 js/main.js            starts the app, wires modules together, shows the right screen
 js/version.js         APP_VERSION, bumped with every change
 js/state.js           the recipes in memory; the only place that changes them
-js/collection.js      a small reusable store (used by pantry and projects)
+js/collection.js      a small reusable store (used by the pantry)
 js/pantryState.js     the pantry
-js/projectsState.js   home improvement projects
 js/shoppingState.js   the shopping list; the only place that changes it
 js/storage.js         saving on the device, settings, export/import files
 js/sync.js            talks to the Google Sheet
@@ -151,7 +147,6 @@ js/lib/sections.js    finds the ingredients part of a recipe (shared rules)
 js/lib/shopping.js    pure helpers: read ingredients, shop sections, add up, merge lists
 js/lib/pantry.js      pure helpers: pantry categories, statuses, matching ingredients
 js/lib/dates.js       pure helpers: dates and date labels
-js/lib/projects.js    pure helpers: steps and materials, merging, progress, grouping
 js/lib/suggest.js     pure helpers: today's suggestion and why
 js/ui/router.js       which screen belongs to which address (#/r/…)
 js/ui/list.js         recipes page rows; the meals/sauces/search sheet with filters
@@ -169,8 +164,6 @@ js/ui/shopping.js     the shopping list screen
 js/ui/tabs.js         the page icons and swiping between pages
 js/ui/pantry.js       the pantry screen
 js/ui/pantrySections.js  the Pantry categories dialog
-js/ui/projects.js     the projects list and add/edit dialog
-js/ui/project.js      one project: status, steps, things to buy, notes
 js/ui/editor.js       add/edit form
 js/ui/settings.js     settings page: your name, sync, backup, privacy
 js/ui/screenAwake.js  keeps the phone screen on while a recipe is open or a timer runs

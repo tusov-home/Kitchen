@@ -293,10 +293,6 @@ h3,
   margin-left: auto;
 }
 
-.suggestion-close {
-  margin: -0.5rem -0.75rem -0.5rem 0;
-  color: var(--muted);
-}
 
 /* A large, faint ensō resting in the corner */
 .suggestion::after {
@@ -1222,11 +1218,9 @@ body.has-tabbar {
 #view-list,
 #view-shopping,
 #view-pantry,
-#view-projects,
 #view-recipe,
 #view-plan,
-#view-browse,
-#view-project {
+#view-browse {
   touch-action: pan-y pinch-zoom;
 }
 
@@ -1448,61 +1442,6 @@ body {
   color: var(--text);
 }
 
-/* ---------- Projects ---------- */
-
-.project-group .recipe-list {
-  margin-top: 0.25rem;
-}
-
-.project-card.status-done .recipe-card-title {
-  color: var(--muted);
-}
-
-.card-progress {
-  display: block;
-  height: 4px;
-  margin-top: 0.4rem;
-}
-
-/* A <span> is inline by default, and inline elements ignore width. */
-.card-progress .progress-fill {
-  display: block;
-}
-
-.status-switch {
-  margin: 0.5rem 0 1rem;
-}
-
-.status-switch .segment {
-  padding: 0 0.4rem;
-  font-size: 0.9rem;
-}
-
-.project-section {
-  margin: 1.25rem 0;
-}
-
-.project-section h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.5rem;
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
-}
-
-.project-section .shop-add {
-  margin: 0.5rem 0;
-}
-
-#project-to-shopping {
-  margin-top: 0.25rem;
-}
-
-#project-notes {
-  min-height: 6rem;
-}
-
 @media print {
   .tabbar,
   .topbar,
@@ -1608,8 +1547,7 @@ body::after {
 }
 
 .sheet-like .shop-items,
-#view-browse .shop-items,
-#view-project .shop-items {
+#view-browse .shop-items {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--surface-2);
@@ -1635,7 +1573,6 @@ body::after {
 body:has(#view-recipe:not([hidden])):has(#recipe-jump:not([hidden])) #recipe-dock,
 body:has(#view-shopping:not([hidden])) #shop-dock,
 body:has(#view-pantry:not([hidden])):not(:has(#view-recipe:not([hidden]))) #pantry-dock,
-body:has(#view-projects:not([hidden])):not(:has(#view-project:not([hidden]))) #projects-dock,
 body:has(#view-plan:not([hidden])):not(:has(#view-recipe:not([hidden]))) #plan-dock,
 body:has(#view-list:not([hidden])):not(:has(#view-plan:not([hidden]))):not(:has(#view-recipe:not([hidden]))) #list-dock {
   display: block;
@@ -1693,8 +1630,7 @@ body:has(#view-recipe:not([hidden])):has(#recipe-jump:not([hidden])) {
 }
 
 body:has(#view-shopping:not([hidden])),
-body:has(#view-pantry:not([hidden])),
-body:has(#view-projects:not([hidden])) {
+body:has(#view-pantry:not([hidden])) {
   --tabbar-h: 4rem;
 }
 
@@ -1706,8 +1642,7 @@ body:has(#view-pantry:not([hidden])):has(#pantry-restock:not([hidden])) {
 /* The phone's pull-to-refresh would fight pulling a recipe down to close it */
 html:has(#view-recipe:not([hidden])),
 html:has(#view-plan:not([hidden])),
-html:has(#view-browse:not([hidden])),
-html:has(#view-project:not([hidden])) {
+html:has(#view-browse:not([hidden])) {
   overscroll-behavior-y: none;
 }
 
@@ -1719,13 +1654,11 @@ html:has(#view-project:not([hidden])) {
 
 .page-dock > .shop-add,
 .page-dock > .dock-row,
-#projects-dock,
 #plan-dock {
   padding-top: 0.5rem;
 }
 
 .page-dock > :last-child,
-#projects-dock,
 #plan-dock {
   padding-bottom: 0.5rem;
 }
@@ -1752,8 +1685,7 @@ html:has(#view-project:not([hidden])) {
    plan is a sheet the same way */
 #view-recipe,
 #view-plan,
-#view-browse,
-#view-project {
+#view-browse {
   position: fixed;
   z-index: 26;
   top: calc(env(safe-area-inset-top) + 1.5rem);
@@ -1776,8 +1708,7 @@ html:has(#view-project:not([hidden])) {
 /* A small handle: this can be pulled down */
 #view-recipe::before,
 #view-plan::before,
-#view-browse::before,
-#view-project::before {
+#view-browse::before {
   content: "";
   display: block;
   width: 2.5rem;
@@ -1799,8 +1730,7 @@ html:has(#view-project:not([hidden])) {
 
 body:has(#view-recipe:not([hidden])) .recipe-backdrop,
 body:has(#view-plan:not([hidden])) .recipe-backdrop,
-body:has(#view-browse:not([hidden])) .recipe-backdrop,
-body:has(#view-project:not([hidden])) .recipe-backdrop {
+body:has(#view-browse:not([hidden])) .recipe-backdrop {
   display: block;
 }
 
@@ -1817,8 +1747,7 @@ body:has(#view-browse:not([hidden])) #view-recipe {
 
 html:has(#view-recipe:not([hidden])),
 html:has(#view-plan:not([hidden])),
-html:has(#view-browse:not([hidden])),
-html:has(#view-project:not([hidden])) {
+html:has(#view-browse:not([hidden])) {
   overflow: hidden;
 }
 
@@ -1856,7 +1785,6 @@ html {
   margin-top: 0.45rem;
 }
 
-#project-add,
 .dock-wide {
   width: 100%;
 }
@@ -2128,7 +2056,6 @@ a.plan-row {
 }
 
 .suggestion-owners,
-.suggestion-close,
 .suggestion-actions {
   position: relative;
   z-index: 2;
@@ -2210,8 +2137,7 @@ a.button:active,
 
 /* Bigger things give less */
 .recipe-card:active,
-.all-toggle:active:not(:disabled),
-#project-add:active {
+.all-toggle:active:not(:disabled) {
   transform: scale(0.985);
 }
 
@@ -2355,24 +2281,6 @@ body.shade-out .recipe-backdrop {
 
 .recipe-scale {
   margin: 0 0 0.5rem;
-}
-
-/* A project's title, with Edit beside it */
-.project-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.project-head .page-title {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.project-head .button {
-  flex: none;
-  margin-top: 0.35rem;
 }
 
 /* Settings: a page now, laid out like the dialog it used to be */

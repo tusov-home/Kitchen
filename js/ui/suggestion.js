@@ -3,8 +3,9 @@
 // The initials in the corner choose whose recipes it picks from.
 // Once the cooking plan is shopped for, the card shows the planned meals
 // instead (still to cook first), and the arrows step through those.
-// The card only shows when asked for: "Need an idea?" opens it, × puts it
-// away. It starts put away every time the app opens.
+// The card only shows when asked for: "Need an idea?" opens it (address
+// #/idea), and it closes like a sheet: pull it down, tap beside it, phone
+// Back or Esc. It starts put away every time the app opens.
 import * as storage from "../storage.js";
 import { dailySuggestions, activeOwners, toggleOwner, recipesOfOwners, initial } from "../lib/suggest.js";
 import { allOwners } from "../lib/recipes.js";
@@ -23,10 +24,12 @@ const previousButton = document.getElementById("suggestion-previous");
 const ownerButtons = document.getElementById("suggestion-owners");
 const askHead = document.getElementById("suggest-head");
 const askButton = document.getElementById("suggest-open");
-const closeButton = document.getElementById("suggestion-close");
+const page = document.getElementById("view-list");
 
-// Opened with the button; stays open until × (this visit only).
+// Set by the address (#/idea), through setSuggestionOpen.
 let opened = false;
+// Set by main.js: open() goes to #/idea, close() steps back from it.
+let control = { open: () => {}, close: () => {} };
 
 const KEY = "kitchen.suggestion.v1";
 
@@ -259,19 +262,85 @@ function openWithPress(event) {
   }, 130);
 }
 
-// The button and I: open the card; × and I again: put it away.
-export function toggleSuggestionCard() {
-  opened = !opened;
+// The address decides: open on #/idea, put away anywhere else.
+export function setSuggestionOpen(open) {
+  if (open === opened) {
+    return;
+  }
+  opened = open;
+  box.style.transform = "";
+  box.style.opacity = "";
   renderSuggestion(lastRecipes, true);
   if (opened && !box.hidden) {
     showChange();
   }
-  (opened ? closeButton : askButton).focus({ preventScroll: true });
 }
 
-export function initSuggestion() {
+// The button and I.
+export function toggleSuggestionCard() {
+  if (opened) {
+    control.close();
+  } else {
+    control.open();
+  }
+}
+
+// Pulling the card down puts it away, like a sheet. It follows the finger
+// a little; let go early and it springs back.
+const CLOSE_PX = 70;
+
+function initPullDown() {
+  let drag = null;
+  box.addEventListener("touchstart", function (event) {
+    const touch = event.touches[0];
+    drag = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, dy: 0, down: null } : null;
+  }, { passive: true });
+  box.addEventListener("touchmove", function (event) {
+    if (!drag) {
+      return;
+    }
+    const touch = event.touches[0];
+    const dx = touch.clientX - drag.x;
+    const dy = touch.clientY - drag.y;
+    if (drag.down === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      drag.down = dy > 0 && Math.abs(dy) > Math.abs(dx);
+    }
+    if (drag.down) {
+      drag.dy = Math.max(dy, 0);
+      box.style.transition = "none";
+      box.style.transform = "translateY(" + drag.dy * 0.6 + "px)";
+      box.style.opacity = String(1 - Math.min(drag.dy / 300, 0.5));
+    }
+  }, { passive: true });
+  box.addEventListener("touchend", function () {
+    const done = drag;
+    drag = null;
+    if (!done || !done.down) {
+      return;
+    }
+    box.style.transition = "transform 0.2s ease-out, opacity 0.2s ease-out";
+    if (done.dy > CLOSE_PX) {
+      box.style.transform = "translateY(40vh)";
+      box.style.opacity = "0";
+      setTimeout(() => control.close(), 180);
+    } else {
+      box.style.transform = "";
+      box.style.opacity = "";
+    }
+  });
+}
+
+// controls: { open, close } (see "control" above).
+export function initSuggestion(controls) {
+  control = controls;
   askButton.addEventListener("click", toggleSuggestionCard);
-  closeButton.addEventListener("click", toggleSuggestionCard);
+  initPullDown();
+  // A tap beside the card (on the page itself, not on a row) puts it away.
+  page.addEventListener("click", function (event) {
+    if (opened && !event.target.closest("#suggestion, a, button, input")) {
+      control.close();
+    }
+  });
   previousButton.addEventListener("click", () => step(-1));
   link.addEventListener("click", openWithPress);
   nextButton.addEventListener("click", () => step(1));

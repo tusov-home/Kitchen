@@ -3,7 +3,7 @@ import { APP_VERSION } from "./version.js";
 import * as state from "./state.js";
 import * as sync from "./sync.js";
 import { parseRoute, trackHistory, go, goBack, stillClosing, getDepth, closeTo, closeToList } from "./ui/router.js";
-import { toggleSuggestionOwner, toggleSuggestionCard } from "./ui/suggestion.js";
+import { toggleSuggestionOwner, toggleSuggestionCard, setSuggestionOpen } from "./ui/suggestion.js";
 import { initList, renderList, focusSearch, toggleFilters, openFilters, setBrowse, getBrowse, getSearch, clearSearch } from "./ui/list.js";
 import { initRecipe, renderRecipe, canEditCurrent, swipeRecipe, showNextRecipe, addAndContinue, togglePlan } from "./ui/recipe.js";
 import { showToast } from "./ui/toast.js";
@@ -25,9 +25,6 @@ import { initTabs, renderTabs, setSheetOwner, goToTab, stepTab, onRecipeSwipe, c
 import { pantry, pantrySections } from "./pantryState.js";
 import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
 import { initPantrySections, openSections } from "./ui/pantrySections.js";
-import { projects } from "./projectsState.js";
-import { initProjects, renderProjects, openProjectDialog } from "./ui/projects.js";
-import { initProject, renderProject, editCurrentProject } from "./ui/project.js";
 
 const views = {
   list: document.getElementById("view-list"),
@@ -35,8 +32,6 @@ const views = {
   edit: document.getElementById("view-edit"),
   shopping: document.getElementById("view-shopping"),
   pantry: document.getElementById("view-pantry"),
-  projects: document.getElementById("view-projects"),
-  project: document.getElementById("view-project"),
   plan: document.getElementById("view-plan"),
   browse: document.getElementById("view-browse"),
   settings: document.getElementById("view-settings"),
@@ -69,9 +64,7 @@ function showView(screen) {
   }
   // Sheets lie on top of the recipes page, which stays underneath; a recipe
   // can also lie on the sheet it was opened from.
-  if (screen === "project") {
-    views.projects.hidden = false;
-  } else if (isSheet(screen)) {
+  if (isSheet(screen)) {
     views[onPantryPage(screen) ? "pantry" : "list"].hidden = false;
   }
   if (screen === "recipe" && under) {
@@ -93,8 +86,6 @@ function trackUnder(cameFrom) {
 function closeSheet() {
   if (current.screen === "recipe" && under) {
     closeTo(under.depth, under.screen, under.hash);
-  } else if (current.screen === "project") {
-    closeTo(getDepth() - 1, "projects", "#/projects");
   } else if (current.screen === "browse" && getBrowse() === "pantry") {
     closeToPantry();
   } else {
@@ -246,25 +237,10 @@ function route() {
       clearPantrySearch();
     }
     renderPantry();
-  } else if (current.screen === "projects") {
-    // Under a closing project it's already drawn, and a redraw would stutter.
-    if (cameFrom !== "project") {
-      renderProjects();
-    }
-  } else if (current.screen === "settings") {
-    renderSettings();
-  } else if (current.screen === "project") {
-    if (!renderProject(current.id)) {
-      go("#/projects", true); // project no longer exists
-      return;
-    }
-    if (cameFrom !== "projects") {
-      renderProjects();
-    }
-    views.project.scrollTop = 0;
-    playSheetOpening(views.project, true);
   } else {
     document.title = "Kitchen";
+    // #/idea: the suggestion card is open; any other address puts it away.
+    setSuggestionOpen(current.id === "idea");
     // Back on the recipes page, the search starts empty again.
     if (getSearch()) {
       clearSearch();
@@ -278,7 +254,7 @@ function route() {
   renderTabs(current.screen, views[current.screen]);
   keepScreenOn("recipe", current.screen === "recipe");
   // The page under a sheet stays where you left it.
-  const backUnder = (current.screen === "list" && isSheet(cameFrom)) || (current.screen === "projects" && cameFrom === "project");
+  const backUnder = current.screen === "list" && isSheet(cameFrom);
   if (!isSheet(current.screen) && !backUnder) {
     window.scrollTo(0, 0);
   }
@@ -352,23 +328,6 @@ pantrySections.onChange(function () {
     renderPantry();
   }
 });
-projects.onChange(function () {
-  if (current.screen === "projects") {
-    renderProjects();
-  } else if (current.screen === "project") {
-    renderProjects(); // the page under the sheet
-    if (!renderProject(current.id)) {
-      go("#/projects", true);
-    }
-  }
-});
-// "On the shopping list" notes on a project follow the shopping list.
-shoppingState.onChange(function () {
-  if (current.screen === "project") {
-    renderProject(current.id);
-  }
-});
-
 sync.onStatus(function (status) {
   // The ensō shows it: turning while syncing, green when up to date.
   brandMark.dataset.state = status.state;
@@ -380,7 +339,7 @@ document.getElementById("add-recipe").addEventListener("click", function () {
   go("#/new");
 });
 
-initList(onSearch);
+initList(onSearch, { open: () => go("#/idea"), close: () => goBack("#/") });
 initTimers();
 initHaptics();
 initAsk();
@@ -395,8 +354,6 @@ initSettings();
 initShopping();
 initPantry(onPantrySearch);
 initPantrySections();
-initProjects();
-initProject();
 initTabs(() => current.screen, { close: closeSheet, landsHome: sheetLandsHome });
 renderCartCount();
 renderPantryBadge();
@@ -432,8 +389,8 @@ initShortcuts(
         cancelEditor();
       } else if (isSheet(current.screen)) {
         closeRecipeSheet();
-      } else if (current.screen !== "list") {
-        goBack("#/");
+      } else if (current.screen !== "list" || current.id === "idea") {
+        goBack("#/"); // also puts the suggestion card away
       }
     },
     openShopping: () => goToTab("shopping"),
@@ -441,8 +398,6 @@ initShortcuts(
     nextTab: () => stepTab(1),
     focusPantryAdd: focusPantryAdd,
     openSections: openSections,
-    addProject: () => openProjectDialog(null),
-    editProject: editCurrentProject,
     showHelp: () => document.getElementById("shortcut-help").showModal(),
   },
   () => current.screen

@@ -1,5 +1,6 @@
 // Which screen is shown is decided by the address after "#":
 //   #/            recipes page
+//   #/idea        recipes page with today's suggestion card open
 //   #/meals       meals, in a sheet on top (also #/sauces, #/search)
 //   #/pantry/search search results from the pantry's bar, on the pantry
 //   #/plan        the cooking plan, in a sheet on top
@@ -9,8 +10,6 @@
 //   #/copy/<id>   new recipe, starting as a copy of another one
 //   #/shopping    the shopping list
 //   #/pantry      what we have at home
-//   #/projects    home improvement projects
-//   #/project/<id> one project, in a sheet on top of the projects
 //   #/settings    settings and sync
 // Using the address means the phone's Back button works as expected.
 
@@ -21,16 +20,15 @@ let replacing = false;
 
 export function parseRoute(hash) {
   const path = (hash || "").replace(/^#/, "") || "/";
-  if (["/shopping", "/pantry", "/projects", "/plan", "/settings"].includes(path)) {
+  if (["/shopping", "/pantry", "/plan", "/settings"].includes(path)) {
     return { screen: path.slice(1), id: null };
   }
   const browse = { "/meals": "meal", "/sauces": "sauce", "/search": "search", "/pantry/search": "pantry" }[path];
   if (browse) {
     return { screen: "browse", id: browse };
   }
-  const project = path.match(/^\/project\/([^/]+)$/);
-  if (project) {
-    return { screen: "project", id: decodeURIComponent(project[1]) };
+  if (path === "/idea") {
+    return { screen: "list", id: "idea" };
   }
   if (path === "/new") {
     return { screen: "edit", id: null };

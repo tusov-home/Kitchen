@@ -1,4 +1,4 @@
-// The settings page (the last page, after Projects): your name, sync link,
+// The settings page (the last page, after Pantry): your name, sync link,
 // backup export/import, privacy.
 import * as state from "../state.js";
 import * as storage from "../storage.js";
