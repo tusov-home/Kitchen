@@ -187,6 +187,7 @@ def test_phone(p, sheet):
     expect(page.locator("#plan-finish")).to_be_visible()
     # Shopped for: the card on the recipes page shows the planned meal
     close_recipe(page)
+    open_suggestion(page)
     expect(page.locator("#suggestion-label")).to_have_text("From the cooking plan: 1 of 1")
     expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
     expect(page.locator("#suggestion-reason")).to_have_text("4 servings")
@@ -392,9 +393,15 @@ def test_laptop_second_device(p, sheet):
     expect(page.locator("#view-recipe")).to_be_hidden()
     expect(page.locator(".recipe-card")).to_have_count(3)
 
-    # Today's suggestion is the first thing on the page
+    # The suggestion waits behind "Need an idea?"; I or the button opens it
     suggestion = page.locator("#suggestion")
+    expect(suggestion).to_be_hidden()
+    expect(page.locator("#suggest-open")).to_be_visible()
+    page.keyboard.press("i")
     expect(suggestion).to_be_visible()
+    page.click("#suggestion-close")
+    expect(suggestion).to_be_hidden()
+    open_suggestion(page)
     expect(page.locator("#suggestion-label")).to_contain_text("Suggestion for")
     first = page.locator("#suggestion-link").inner_text()
     page.click("#suggestion-next")
@@ -462,7 +469,7 @@ def test_laptop_second_device(p, sheet):
     page.keyboard.press("Escape")
     panel = page.locator("#view-browse")
     expect(panel).to_be_hidden()
-    expect(page.locator("#suggestion")).to_be_visible()
+    open_suggestion(page)
     expect(page.locator("#add-recipe")).to_be_visible()
     # A opens the meals and closes them again; S switches to sauces
     page.keyboard.press("a")
@@ -502,6 +509,7 @@ def test_laptop_second_device(p, sheet):
     expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
     expect(page.locator("#suggestion-next")).to_be_disabled()
     page.reload()  # the choice is remembered on this device
+    open_suggestion(page)
     expect(k_button).to_have_attribute("aria-pressed", "true")
     expect(t_button).to_have_attribute("aria-pressed", "false")
     page.keyboard.press("t")
@@ -653,6 +661,14 @@ def close_recipe(page):
         page.locator("#recipe-backdrop").click(position={"x": 5, "y": 3})
         page.wait_for_function("h => location.hash !== h", arg=before)
     expect(page.locator(SHEETS)).to_have_count(0)
+
+
+def open_suggestion(page):
+    """The suggestion card only shows after "Need an idea?"."""
+    expect(page.locator("#view-list")).to_be_visible()
+    if page.locator("#suggest-open").is_visible():
+        page.click("#suggest-open")
+    expect(page.locator("#suggestion")).to_be_visible()
 
 
 def show_meals(page):
@@ -1123,7 +1139,8 @@ def test_add_from_recipe(p):
     swipe(page, 60, 300)
     expect(page.locator("#view-list")).to_be_visible()
     expect(page.locator("#view-recipe")).to_be_hidden()
-    page.locator(".recipe-card").first.click() if page.locator(".recipe-card").first.is_visible() else page.click("#suggestion")
+    open_suggestion(page)
+    page.click("#suggestion")
     expect(page.locator("#view-recipe")).to_be_visible()
     # Swiping right puts it in the plan; servings are set there; the plan shops for it
     page.keyboard.press("ArrowLeft")
@@ -1189,6 +1206,7 @@ def test_meals_and_sauces(p):
     expect(page.locator("#recipe-count")).to_have_text("1")
     expect(page.locator("#sauce-count")).to_have_text("1")
     # The suggestion only picks meals
+    open_suggestion(page)
     expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
     expect(page.locator("#suggestion-next")).to_be_disabled()
     assert not page.evaluate("document.documentElement.scrollHeight > window.innerHeight")
@@ -1459,6 +1477,7 @@ def test_recipe_swipe(p):
     # From the suggestion, it goes on through the other ideas
     close_recipe(page)
     page.reload()
+    open_suggestion(page)
     shown = page.locator("#suggestion-link").inner_text()
     # Undo goes back to the previous idea, and is gone at the first one
     expect(page.locator("#suggestion-previous")).to_be_disabled()

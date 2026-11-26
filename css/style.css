@@ -277,6 +277,29 @@ h3,
   background: var(--surface);
 }
 
+/* "Need an idea?": a quiet row in the card's place, until it's wanted */
+.suggest-head {
+  margin: 0 0 0.6rem;
+}
+
+.suggest-open {
+  border: 1px dashed var(--border);
+  background: transparent;
+}
+
+.suggest-open .hint {
+  margin-left: 0.35rem;
+}
+
+.suggestion-head .suggestion-owners {
+  margin-left: auto;
+}
+
+.suggestion-close {
+  margin: -0.5rem -0.75rem -0.5rem 0;
+  color: var(--muted);
+}
+
 /* A large, faint ensō resting in the corner */
 .suggestion::after {
   content: "";

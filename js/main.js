@@ -3,7 +3,7 @@ import { APP_VERSION } from "./version.js";
 import * as state from "./state.js";
 import * as sync from "./sync.js";
 import { parseRoute, trackHistory, go, goBack, stillClosing, getDepth, closeTo, closeToList } from "./ui/router.js";
-import { toggleSuggestionOwner } from "./ui/suggestion.js";
+import { toggleSuggestionOwner, toggleSuggestionCard } from "./ui/suggestion.js";
 import { initList, renderList, focusSearch, toggleFilters, openFilters, setBrowse, getBrowse, getSearch, clearSearch } from "./ui/list.js";
 import { initRecipe, renderRecipe, canEditCurrent, swipeRecipe, showNextRecipe, addAndContinue, togglePlan } from "./ui/recipe.js";
 import { showToast } from "./ui/toast.js";
@@ -409,6 +409,7 @@ initShortcuts(
     toggleSauces: () => toggleKind("sauce"),
     toggleFilters: filterKey,
     dismissAlarms: dismissAlarms,
+    toggleSuggestion: toggleSuggestionCard,
     suggestT: () => toggleSuggestionOwner("T"),
     suggestK: () => toggleSuggestionOwner("K"),
     editRecipe: function () {

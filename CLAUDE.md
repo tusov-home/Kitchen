@@ -99,7 +99,8 @@ above. If a look-only change turns out bigger than expected, say so.
   signature element inside the app. The app icon on the home screen is a
   steaming pot in black and white (`tools/make_icons.py` draws all sizes). Keep everything else quiet: no all-caps labels,
   generous spacing, soft rectangles rather than pills.
-- Recipes page order: today's suggestion → "Cooking plan" row (only with
+- Recipes page order: "Need an idea?" row (opens today's suggestion card in
+  its place, × puts it away; starts put away) → "Cooking plan" row (only with
   planned meals) → "Meals" and "Sauces & condiments" rows, filling the
   phone's height; search and + in the bottom bar (`#list-dock`).
 - Everything opens the same way, as a sheet on top of the recipes page:
@@ -116,7 +117,7 @@ above. If a look-only change turns out bigger than expected, say so.
   shopping style (`.shop-add`: plain input + `.button`).
 - Pages, swipeable in this order: Recipes, Shopping, Pantry, Projects,
   Settings (all icons in the top bar).
-- The suggestion card: tapping anywhere opens the dish; an unusable arrow is
+- The suggestion card (only when asked for): tapping anywhere opens the dish; an unusable arrow is
   hidden. After the plan is shopped for, it steps through planned meals.
 - Main actions live in a bar at the bottom of every page (`.page-dock`).
   Keep the `interactive-widget=resizes-content` viewport setting: it lifts

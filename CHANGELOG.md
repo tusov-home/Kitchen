@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-26 b
+- The suggestion card is put away: a quiet "Need an idea?" row takes its place on the recipes page. Tap it (or press I) to see a suggestion; × or I puts it away again. It starts put away each time the app opens.
+
 ## 2026-11-26 a
 - The pantry's bottom bar is now the same search as on the recipes page: typing opens the results sheet on the pantry, with pantry items first and recipes after. + (or Enter) adds what you typed to the pantry.
 - The search on the recipes page now shows recipes first, then pantry items.

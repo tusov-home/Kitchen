@@ -3,6 +3,8 @@
 // The initials in the corner choose whose recipes it picks from.
 // Once the cooking plan is shopped for, the card shows the planned meals
 // instead (still to cook first), and the arrows step through those.
+// The card only shows when asked for: "Need an idea?" opens it, × puts it
+// away. It starts put away every time the app opens.
 import * as storage from "../storage.js";
 import { dailySuggestions, activeOwners, toggleOwner, recipesOfOwners, initial } from "../lib/suggest.js";
 import { allOwners } from "../lib/recipes.js";
@@ -19,6 +21,12 @@ const reason = document.getElementById("suggestion-reason");
 const nextButton = document.getElementById("suggestion-next");
 const previousButton = document.getElementById("suggestion-previous");
 const ownerButtons = document.getElementById("suggestion-owners");
+const askHead = document.getElementById("suggest-head");
+const askButton = document.getElementById("suggest-open");
+const closeButton = document.getElementById("suggestion-close");
+
+// Opened with the button; stays open until × (this visit only).
+let opened = false;
 
 const KEY = "kitchen.suggestion.v1";
 
@@ -155,7 +163,9 @@ function showChange() {
 export function renderSuggestion(recipes, visible) {
   lastRecipes = recipes;
   const planMode = inPlanMode();
-  box.hidden = !visible || (recipes.length === 0 && !planMode);
+  const possible = visible && (recipes.length > 0 || planMode);
+  askHead.hidden = !possible || opened;
+  box.hidden = !possible || !opened;
   if (box.hidden) {
     return;
   }
@@ -249,7 +259,19 @@ function openWithPress(event) {
   }, 130);
 }
 
+// The button and I: open the card; × and I again: put it away.
+export function toggleSuggestionCard() {
+  opened = !opened;
+  renderSuggestion(lastRecipes, true);
+  if (opened && !box.hidden) {
+    showChange();
+  }
+  (opened ? closeButton : askButton).focus({ preventScroll: true });
+}
+
 export function initSuggestion() {
+  askButton.addEventListener("click", toggleSuggestionCard);
+  closeButton.addEventListener("click", toggleSuggestionCard);
   previousButton.addEventListener("click", () => step(-1));
   link.addEventListener("click", openWithPress);
   nextButton.addEventListener("click", () => step(1));

@@ -54,11 +54,18 @@
 
   <!-- List of recipes -->
   <main id="view-list" class="view">
-    <!-- First thing on the page: one calm suggestion for today -->
+    <!-- A suggestion only when asked for: the button opens the card -->
+    <h2 id="suggest-head" class="list-title suggest-head" hidden>
+      <button id="suggest-open" class="all-toggle suggest-open" type="button" title="Suggest something to cook (I)">
+        <span>Need an idea? <span class="hint">Suggest something to cook</span></span>
+        <svg class="line-icon all-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.7 5.1A7.8 7.8 0 1 1 7.2 5.9L8.9 4.5"/><path d="M4.6 5L8.9 4.5L7.4 8.6"/></svg>
+      </button>
+    </h2>
     <section id="suggestion" class="suggestion" aria-labelledby="suggestion-label" hidden>
       <div class="suggestion-head">
         <h2 id="suggestion-label" class="suggestion-label"></h2>
         <div id="suggestion-owners" class="suggestion-owners" role="group" aria-label="Suggest recipes from"></div>
+        <button id="suggestion-close" class="icon-button suggestion-close" type="button" title="Put the suggestion away (I)" aria-label="Put the suggestion away"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
       </div>
       <a id="suggestion-link" class="suggestion-title"></a>
       <p id="suggestion-reason" class="suggestion-reason"></p>

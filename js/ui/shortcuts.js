@@ -7,6 +7,7 @@ const SHORTCUTS = [
   { keys: "a", label: "A", action: "toggleMeals", where: ["list", "browse"], text: "Open / close meals" },
   { keys: "s", label: "S", action: "toggleSauces", where: ["list", "browse"], text: "Open / close sauces & condiments" },
   { keys: "f", label: "F", action: "toggleFilters", where: ["list", "browse"], text: "Show / hide filters" },
+  { keys: "i", label: "I", action: "toggleSuggestion", where: ["list"], text: "Suggest something / put it away" },
   { keys: "t", label: "T / K", action: "suggestT", where: ["list"], text: "Suggestions: whose recipes" },
   { keys: "k", action: "suggestK", where: ["list"] },
   { keys: "e", label: "E", action: "editRecipe", where: ["recipe"], text: "Edit recipe (your own)" },
