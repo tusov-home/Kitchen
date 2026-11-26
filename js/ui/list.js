@@ -11,7 +11,6 @@ import * as storage from "../storage.js";
 import { visibleRecipes, allTags, allOwners, averageRating, kindOf } from "../lib/recipes.js";
 import { renderSuggestion, initSuggestion } from "./suggestion.js";
 import { setQueue } from "./recipeQueue.js";
-import { getMyName } from "./name.js";
 import { renderPlanRow } from "./plan.js";
 
 const searchInput = document.getElementById("search");
@@ -37,16 +36,13 @@ const saucesHead = document.getElementById("sauces-head");
 const mealsSub = document.getElementById("meals-sub");
 const saucesSub = document.getElementById("sauces-sub");
 const greetingWhen = document.getElementById("greeting-when");
-const greetingTitle = document.getElementById("greeting-title");
 
-// "Thursday evening" and "What shall we cook, Tõnis?"
+// "Thursday evening"
 function renderGreeting() {
   const now = new Date();
   const hour = now.getHours();
   const part = hour < 5 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : hour < 22 ? "evening" : "night";
   greetingWhen.textContent = now.toLocaleDateString("en-GB", { weekday: "long" }) + " " + part;
-  const name = getMyName();
-  greetingTitle.textContent = name ? "What shall we cook, " + name + "?" : "What shall we cook?";
 }
 
 // A taste of what's in a row: the three newest names.

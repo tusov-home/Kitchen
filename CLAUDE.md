@@ -91,20 +91,21 @@ above. If a look-only change turns out bigger than expected, say so.
   No cream + orange, no emoji, thin line SVG icons. One font: DM Sans
   (self-hosted in `fonts/`, OFL), titles bold and slightly tight.
 - Materials: frosted glass panels (`--glass`, `backdrop-filter`) over a
-  faint fixed glow of moss, wood and leaf green with a little grain
-  (`body::before/::after`). Blur only on panels over the page (rows, top
+  blurred nature scene (`backgrounds/`, painted by
+  `tools/make_backgrounds.py`: forest lake at dusk for dark, birch meadow
+  for light) with a thin veil and a little grain (`body::before/::after`). Blur only on panels over the page (rows, top
   bar, bottom bars); sheets stay solid so scrolling stays smooth. The stone
   texture, Mincho serif and large ensō were retired (Tõnis found them heavy).
 - Friendly shapes: big radii (`--radius*`), rows with a tinted icon tile, a
   title and a muted line below, the count on the right. The active tab sits
   on a matcha tile. Pantry statuses are tinted labels (green, yellow,
   terracotta). The small brushed ensō stays as the app mark (sync status).
-- Recipes page starts with a greeting (day + part of day, "What shall we
-  cook, <name>?").
+- Recipes page: only the day ("Thursday evening") at the top; everything
+  tappable sits at the bottom, in thumb reach (`.greeting` pushes it down).
 - Recipes page order: "Need an idea?" row (opens today's suggestion card in
   its place, × puts it away; starts put away) → "Cooking plan" row (only with
-  planned meals) → "Meals" and "Sauces & condiments" rows, from the
-  top down; search and + in the bottom bar (`#list-dock`).
+  planned meals) → "Meals" and "Sauces & condiments" rows, at the
+  bottom; search and + in the bottom bar (`#list-dock`).
 - Everything opens the same way, as a sheet on top of the recipes page:
   Meals, Sauces and search results (one sheet, `#view-browse`, addresses
   `#/meals`, `#/sauces`, `#/search`, Filter at its top; search also lists

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-26 d
+- Behind the glass: a blurred nature scene, a forest lake at dusk in dark mode and a birch meadow in the morning in light mode.
+- Recipes page: the question is gone; "Need an idea?", Meals and Sauces sit at the bottom, in thumb reach.
+
 ## 2026-11-26 c
 - New, lighter look: frosted glass panels over a soft glow of moss and hinoki instead of the stone texture, one friendly font (DM Sans), rounder shapes. Same calm colours.
 - Recipes page: a hello ("Thursday evening — What shall we cook, Tõnis?"), and rows with an icon and a preview of the newest dishes. The suggestion card is compact.

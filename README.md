@@ -130,6 +130,8 @@ index.html            page structure (all screens and dialogs)
 manifest.webmanifest  app name, icons and colours for installing
 sw.js                 service worker: keeps a copy of the app for offline use
 icons/                app icons (Android, Windows, iPhone, browser tab) and the ensō
+backgrounds/          the blurred nature scenes behind the glass, light and dark
+tools/make_backgrounds.py  paints those scenes with code (needs Python, not used by the app)
 tools/make_icons.py   draws the app icons: a pot in rice paper on charred black
 js/pwa.js             registers the service worker, shows the Install button
 css/style.css         the look (colour tokens, light + dark)
@@ -191,6 +193,7 @@ python tests/app_test.py         # browser: Android phone + laptop with keyboard
 
 ## Credits
 
+- The nature scenes behind the glass are painted by `tools/make_backgrounds.py`, made for this app.
 - The app icon (a steaming pot) is drawn by `tools/make_icons.py`, made for this app.
 - Font: [DM Sans](https://github.com/googlefonts/dm-fonts) by Colophon Foundry, SIL Open Font License 1.1 (licence file in `fonts/`). Self-hosted: no requests to Google.
 - Icons and the ensō mark: drawn for this app.
