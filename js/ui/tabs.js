@@ -66,7 +66,18 @@ function tabIndex(screen) {
   return TABS.findIndex((tab) => tab.screens.includes(screen));
 }
 
+// A sheet can lie on another page than its usual one (search results on
+// the pantry): main.js says which tab it then belongs to.
+let sheetOwner = null;
+
+export function setSheetOwner(tabId) {
+  sheetOwner = tabId;
+}
+
 function tabOf(screen) {
+  if (sheetOwner && isSheet(screen)) {
+    return sheetOwner;
+  }
   const index = tabIndex(screen);
   return index !== -1 ? TABS[index].id : BELONGS_TO[screen] || null;
 }

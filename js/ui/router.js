@@ -1,6 +1,7 @@
 // Which screen is shown is decided by the address after "#":
 //   #/            recipes page
 //   #/meals       meals, in a sheet on top (also #/sauces, #/search)
+//   #/pantry/search search results from the pantry's bar, on the pantry
 //   #/plan        the cooking plan, in a sheet on top
 //   #/new         add recipe
 //   #/r/<id>      one recipe
@@ -23,7 +24,7 @@ export function parseRoute(hash) {
   if (["/shopping", "/pantry", "/projects", "/plan", "/settings"].includes(path)) {
     return { screen: path.slice(1), id: null };
   }
-  const browse = { "/meals": "meal", "/sauces": "sauce", "/search": "search" }[path];
+  const browse = { "/meals": "meal", "/sauces": "sauce", "/search": "search", "/pantry/search": "pantry" }[path];
   if (browse) {
     return { screen: "browse", id: browse };
   }

@@ -115,12 +115,14 @@
       </div>
       <div id="tag-filter" class="tag-filter"></div>
     </div>
-    <!-- While searching: matching pantry items first, to mark them low fast -->
+    <!-- While searching: matching pantry items, to mark them low fast. From
+         the recipes page they come after the recipes, from the pantry before
+         (list.js moves this section). -->
     <section id="pantry-results" class="pantry-results" hidden>
       <h2 class="results-heading">In the pantry</h2>
       <ul id="pantry-results-list" class="shop-items"></ul>
-      <h2 id="recipe-results-heading" class="results-heading">Recipes</h2>
     </section>
+    <h2 id="recipe-results-heading" class="results-heading" hidden>Recipes</h2>
     <ul id="recipe-list" class="recipe-list"></ul>
     <div id="empty-list" class="empty" hidden>
       <p class="empty-title">No recipes yet</p>
@@ -395,9 +397,11 @@
     <div id="pantry-restock" class="dock-row" hidden>
       <button id="pantry-to-shopping" class="button dock-wide" type="button" title="Put what's low or out on the shopping list"></button>
     </div>
-    <form id="pantry-add" class="shop-add">
-      <input id="pantry-add-input" type="text" placeholder="Add something, e.g. rice" aria-label="Add to pantry" autocomplete="off">
-      <button class="button" type="submit">Add</button>
+    <!-- The same search as on the recipes page, pantry items first; + or
+         Enter adds what's typed to the pantry -->
+    <form id="pantry-add" class="shop-add search-row">
+      <input id="pantry-add-input" class="search" type="search" placeholder="Search or add, e.g. rice" aria-label="Search, or add to the pantry" title="Search or add (/ or N)" autocomplete="off">
+      <button class="button add-button" type="submit" title="Add to pantry (Enter)" aria-label="Add to pantry"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
     </form>
   </div>
 

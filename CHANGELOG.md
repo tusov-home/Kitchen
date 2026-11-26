@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-26 a
+- The pantry's bottom bar is now the same search as on the recipes page: typing opens the results sheet on the pantry, with pantry items first and recipes after. + (or Enter) adds what you typed to the pantry.
+- The search on the recipes page now shows recipes first, then pantry items.
+
 ## 2026-11-08 h
 - The suggestion card now turns over like a card picked up by hand: it lifts, tilts, swings over and settles.
 

@@ -1576,7 +1576,7 @@ html {
 /* Each dock lives outside its page, so it stays put while the page swipes */
 body:has(#view-recipe:not([hidden])):has(#recipe-jump:not([hidden])) #recipe-dock,
 body:has(#view-shopping:not([hidden])) #shop-dock,
-body:has(#view-pantry:not([hidden])) #pantry-dock,
+body:has(#view-pantry:not([hidden])):not(:has(#view-recipe:not([hidden]))) #pantry-dock,
 body:has(#view-projects:not([hidden])):not(:has(#view-project:not([hidden]))) #projects-dock,
 body:has(#view-plan:not([hidden])):not(:has(#view-recipe:not([hidden]))) #plan-dock,
 body:has(#view-list:not([hidden])):not(:has(#view-plan:not([hidden]))):not(:has(#view-recipe:not([hidden]))) #list-dock {
@@ -1608,12 +1608,23 @@ body.has-tabbar:has(#view-list:not([hidden])) {
   height: 1.25rem;
 }
 
-body:has(#view-browse:not([hidden])) #list-dock {
+body:has(#view-browse:not([hidden])) #list-dock,
+body:has(#view-browse:not([hidden])) #pantry-dock {
   right: 0.5rem;
   left: 0.5rem;
   max-width: var(--content-w);
   margin: 0 auto;
   background: var(--surface);
+}
+
+/* Searching from the pantry: the results sheet lies on the pantry page,
+   with the pantry's search bar as its own bar (Restock waits until after) */
+body:has(#view-browse:not([hidden])) #pantry-restock {
+  display: none;
+}
+
+body:has(#view-pantry:not([hidden])) #view-browse {
+  padding-bottom: calc(4.2rem + 1rem);
 }
 
 /* Makes room for it; also lifts pop-up messages above it */
@@ -2337,6 +2348,11 @@ body.shade-out .recipe-backdrop {
 
 .pantry-results .results-heading:first-child {
   margin-top: 0.75rem;
+}
+
+/* Recipes first (search from the recipes page): the pantry follows them */
+.recipe-list + .pantry-results .results-heading:first-child {
+  margin-top: 1.25rem;
 }
 
 /* --- Kitchen timers --- */

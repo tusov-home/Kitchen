@@ -116,19 +116,41 @@ function openItem(id) {
   dialog.showModal();
 }
 
+// The pantry's bottom bar works like the search on the recipes page:
+// typing shows matching pantry items and recipes; + or Enter adds the text.
 export function focusPantryAdd() {
   addInput.focus();
+  addInput.select();
 }
 
-export function initPantry() {
+export function getPantrySearch() {
+  return addInput.value.trim();
+}
+
+export function clearPantrySearch() {
+  addInput.value = "";
+}
+
+// onSearch: called on every change of the text (main.js opens or closes
+// the results sheet).
+export function initPantry(onSearch) {
+  addInput.addEventListener("input", () => onSearch(getPantrySearch()));
+
   addForm.addEventListener("submit", function (event) {
     event.preventDefault();
+    if (!getPantrySearch()) {
+      addInput.focus();
+      return;
+    }
     const before = pantry.getAll().length;
     const item = addItem(addInput.value);
     if (item && pantry.getAll().length === before) {
       showToast(item.title + " is already in the pantry");
+    } else if (item) {
+      showToast(item.title + " added to " + item.section);
     }
     addInput.value = "";
+    onSearch(""); // closes the results, back to the pantry
   });
 
   filterBar.addEventListener("click", function (event) {

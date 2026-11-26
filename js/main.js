@@ -21,9 +21,9 @@ import { initShortcuts } from "./ui/shortcuts.js";
 import { initPwa, onInstallAvailable, install } from "./pwa.js";
 import * as shoppingState from "./shoppingState.js";
 import { initShopping, renderShopping, renderCartCount } from "./ui/shopping.js";
-import { initTabs, renderTabs, goToTab, stepTab, onRecipeSwipe, closeRecipeSheet, isSheet } from "./ui/tabs.js";
+import { initTabs, renderTabs, setSheetOwner, goToTab, stepTab, onRecipeSwipe, closeRecipeSheet, isSheet } from "./ui/tabs.js";
 import { pantry, pantrySections } from "./pantryState.js";
-import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd } from "./ui/pantry.js";
+import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
 import { initPantrySections, openSections } from "./ui/pantrySections.js";
 import { projects } from "./projectsState.js";
 import { initProjects, renderProjects, openProjectDialog } from "./ui/projects.js";
@@ -42,6 +42,7 @@ const views = {
   settings: document.getElementById("view-settings"),
 };
 const searchInput = document.getElementById("search");
+const pantrySearchInput = document.getElementById("pantry-add-input");
 const brand = document.getElementById("brand");
 const brandMark = document.getElementById("brand-mark");
 
@@ -51,7 +52,16 @@ let current = { screen: "list", id: null };
 // the recipe returns to: { screen, hash, depth } or null.
 let under = null;
 
-const BROWSE_HASH = { meal: "#/meals", sauce: "#/sauces", search: "#/search" };
+const BROWSE_HASH = { meal: "#/meals", sauce: "#/sauces", search: "#/search", pantry: "#/pantry/search" };
+
+// Search results from the pantry's bar lie on the pantry page, and so does
+// a recipe opened from them.
+function onPantryPage(screen) {
+  if (screen === "browse") {
+    return current.id === "pantry";
+  }
+  return screen === "recipe" && Boolean(under) && under.hash === BROWSE_HASH.pantry;
+}
 
 function showView(screen) {
   for (const name in views) {
@@ -62,7 +72,7 @@ function showView(screen) {
   if (screen === "project") {
     views.projects.hidden = false;
   } else if (isSheet(screen)) {
-    views.list.hidden = false;
+    views[onPantryPage(screen) ? "pantry" : "list"].hidden = false;
   }
   if (screen === "recipe" && under) {
     views[under.screen].hidden = false;
@@ -85,6 +95,8 @@ function closeSheet() {
     closeTo(under.depth, under.screen, under.hash);
   } else if (current.screen === "project") {
     closeTo(getDepth() - 1, "projects", "#/projects");
+  } else if (current.screen === "browse" && getBrowse() === "pantry") {
+    closeToPantry();
   } else {
     closeToList();
   }
@@ -100,6 +112,28 @@ function onSearch(text) {
     go("#/search");
   } else if (!text && current.screen === "browse" && getBrowse() === "search") {
     closeToList();
+  }
+}
+
+function closeToPantry() {
+  closeTo(Math.max(0, getDepth() - 1), "pantry", "#/pantry");
+}
+
+// The same for the pantry's search bar: its results lie on the pantry page.
+function onPantrySearch(text) {
+  if (text && current.screen === "pantry") {
+    go(BROWSE_HASH.pantry);
+  } else if (!text && current.screen === "browse" && getBrowse() === "pantry") {
+    closeToPantry();
+  }
+}
+
+// / : the search bar of the page underneath.
+function searchKey() {
+  if (current.screen === "browse" && getBrowse() === "pantry") {
+    focusPantryAdd();
+  } else {
+    focusSearch();
   }
 }
 
@@ -133,9 +167,13 @@ function route() {
   if (current.screen !== "recipe" && current.screen !== "edit") {
     under = null;
   }
-  // Leave the previous screen's text box, so shortcuts work again; but the
-  // search box stays in use while its results open.
-  const keepSearch = document.activeElement === searchInput && current.screen === "browse";
+  // Leave the previous screen's text box, so shortcuts work again; but a
+  // search box stays in use while its results open (and the pantry's after
+  // adding, to add the next thing).
+  const active = document.activeElement;
+  const keepSearch =
+    (active === searchInput && current.screen === "browse") ||
+    (active === pantrySearchInput && (current.screen === "browse" || current.screen === "pantry"));
   if (document.activeElement && document.activeElement !== document.body && !keepSearch) {
     document.activeElement.blur();
   }
@@ -182,6 +220,13 @@ function route() {
       playSheetOpening(views.plan, true);
     }
   } else if (current.screen === "browse") {
+    if (current.id === "pantry" && !getPantrySearch()) {
+      go("#/pantry", true); // e.g. reloaded: the search text is gone
+      return;
+    }
+    if (current.id === "pantry" && cameFrom !== "pantry" && cameFrom !== "browse" && cameFrom !== "recipe") {
+      renderPantry(); // the page under the sheet
+    }
     const switching = cameFrom === "browse" && getBrowse() !== current.id;
     setBrowse(current.id);
     renderList();
@@ -196,6 +241,10 @@ function route() {
   } else if (current.screen === "shopping") {
     renderShopping();
   } else if (current.screen === "pantry") {
+    // Back on the pantry, its search starts empty again.
+    if (getPantrySearch()) {
+      clearPantrySearch();
+    }
     renderPantry();
   } else if (current.screen === "projects") {
     // Under a closing project it's already drawn, and a redraw would stutter.
@@ -225,6 +274,7 @@ function route() {
       renderList();
     }
   }
+  setSheetOwner(onPantryPage(current.screen) ? "pantry" : null);
   renderTabs(current.screen, views[current.screen]);
   keepScreenOn("recipe", current.screen === "recipe");
   // The page under a sheet stays where you left it.
@@ -343,7 +393,7 @@ initName();
 initEditor();
 initSettings();
 initShopping();
-initPantry();
+initPantry(onPantrySearch);
 initPantrySections();
 initProjects();
 initProject();
@@ -354,7 +404,7 @@ renderPantryBadge();
 initShortcuts(
   {
     addRecipe: () => go("#/new"),
-    focusSearch: focusSearch,
+    focusSearch: searchKey,
     toggleMeals: () => toggleKind("meal"),
     toggleSauces: () => toggleKind("sauce"),
     toggleFilters: filterKey,

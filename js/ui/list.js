@@ -1,11 +1,12 @@
 // The recipes page: today's suggestion and the rows Cooking plan, Meals and
 // Sauces & condiments, with search and + in the bottom bar. Meals, sauces
 // and search results open in one sheet on top (#view-browse), which holds
-// the list and its filters.
+// the list and its filters. The pantry's search bar opens the same results
+// sheet, on the pantry page, with pantry items first.
 import * as state from "../state.js";
 import { pantry } from "../pantryState.js";
 import { searchPantry } from "../lib/pantry.js";
-import { itemRow } from "./pantry.js";
+import { itemRow, getPantrySearch } from "./pantry.js";
 import * as storage from "../storage.js";
 import { visibleRecipes, allTags, allOwners, averageRating, kindOf } from "../lib/recipes.js";
 import { renderSuggestion, initSuggestion } from "./suggestion.js";
@@ -16,6 +17,7 @@ const searchInput = document.getElementById("search");
 const pantryResults = document.getElementById("pantry-results");
 const pantryResultsList = document.getElementById("pantry-results-list");
 const recipeResultsHeading = document.getElementById("recipe-results-heading");
+const allPanel = document.getElementById("all-panel");
 const tagFilter = document.getElementById("tag-filter");
 const list = document.getElementById("recipe-list");
 const emptyList = document.getElementById("empty-list");
@@ -32,7 +34,8 @@ const welcome = document.getElementById("welcome");
 const mealsHead = document.getElementById("meals-head");
 const saucesHead = document.getElementById("sauces-head");
 
-// What the sheet shows: "meal", "sauce" or "search". Set by the address.
+// What the sheet shows: "meal", "sauce", "search" (from the recipes page) or
+// "pantry" (search from the pantry page). Set by the address.
 let openKind = "meal";
 let filterOpen = false;
 
@@ -76,8 +79,11 @@ function tagChip(tag, selected, onClick) {
 export function renderList() {
   const all = state.getRecipes();
   const meals = all.filter((recipe) => kindOf(recipe) === "meal");
-  // Searching looks through everything, meals and sauces.
-  const searching = Boolean(searchInput.value.trim()) || openKind === "search";
+  // Searching looks through everything, meals and sauces. Each search bar
+  // has its own text: the recipes page's, or the pantry's.
+  const fromPantry = openKind === "pantry";
+  const query = fromPantry ? getPantrySearch() : searchInput.value;
+  const searching = Boolean(query.trim()) || openKind === "search" || fromPantry;
   const everything = searching || all.length === 0;
   const pool = everything ? all : all.filter((recipe) => kindOf(recipe) === openKind);
   const tags = allTags(pool);
@@ -103,7 +109,7 @@ export function renderList() {
   }
 
   // The list
-  const shown = visibleRecipes(pool, searchInput.value, activeTag, { owner: activeOwner, sort: sortOrder });
+  const shown = visibleRecipes(pool, query, activeTag, { owner: activeOwner, sort: sortOrder });
   list.replaceChildren();
   for (const recipe of shown) {
     const item = document.createElement("li");
@@ -157,15 +163,25 @@ export function renderList() {
   }
 
   // Searching also looks in the pantry, so something running low can be
-  // marked right here.
-  const pantryHits = searching ? searchPantry(pantry.getAll(), searchInput.value) : [];
+  // marked right here. Searched from the pantry, its items come first.
+  const pantryHits = searching ? searchPantry(pantry.getAll(), query) : [];
   pantryResults.hidden = pantryHits.length === 0;
   pantryResultsList.replaceChildren(...pantryHits.map(itemRow));
-  recipeResultsHeading.hidden = shown.length === 0;
+  if (fromPantry) {
+    allPanel.insertBefore(pantryResults, recipeResultsHeading);
+  } else {
+    list.after(pantryResults);
+  }
+  // The "Recipes" heading only helps when both kinds of results show.
+  recipeResultsHeading.hidden = shown.length === 0 || pantryHits.length === 0;
 
-  emptyList.hidden = all.length > 0;
-  noResults.hidden = all.length === 0 || shown.length > 0 || pantryHits.length > 0;
-  noResults.textContent = pool.length === 0 ? "No sauces or condiments yet. Tap + to add one." : "No recipes match your search.";
+  emptyList.hidden = all.length > 0 || fromPantry;
+  noResults.hidden = (all.length === 0 && !fromPantry) || shown.length > 0 || pantryHits.length > 0;
+  if (fromPantry) {
+    noResults.textContent = "Not in the pantry or the recipes. Tap + to add it to the pantry.";
+  } else {
+    noResults.textContent = pool.length === 0 ? "No sauces or condiments yet. Tap + to add one." : "No recipes match your search.";
+  }
 
   // How many in each row.
   const sauces = all.length - meals.length;
@@ -189,7 +205,7 @@ export function renderList() {
   renderSuggestion(meals, true);
 }
 
-// The address decides what the sheet shows: "meal", "sauce" or "search".
+// The address decides what the sheet shows: "meal", "sauce", "search" or "pantry".
 export function setBrowse(kind) {
   openKind = kind;
 }

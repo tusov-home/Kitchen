@@ -831,27 +831,27 @@ def test_pantry_tabs(p, sheet):
     open_tab(page, "pantry")
     expect(page.locator("#pantry-empty")).to_be_visible()
     page.click("#pantry-staples")
-    expect(page.locator(".pantry-item")).to_have_count(29)
-    rice = page.locator(".pantry-item", has_text="Rice")
+    expect(page.locator("#pantry-sections .pantry-item")).to_have_count(29)
+    rice = page.locator("#pantry-sections .pantry-item", has_text="Rice")
     rice.locator(".status-pill").click()
     expect(rice.locator(".status-pill")).to_have_text("Low")
     rice.locator(".status-pill").click()
     expect(rice.locator(".status-pill")).to_have_text("Out")
     expect(page.locator("#pantry-count")).to_have_text("1")
     page.click("#pantry-filter button[data-filter=low]")
-    expect(page.locator(".pantry-name")).to_have_text(["Rice"])
+    expect(page.locator("#pantry-sections .pantry-name")).to_have_text(["Rice"])
     page.click("#pantry-filter button[data-filter=all]")
     # Own item: section guessed
     page.fill("#pantry-add-input", "Oat milk")
     page.keyboard.press("Enter")
     expect(page.locator(".shop-section", has_text="Fridge").locator(".pantry-name", has_text="Oat milk")).to_be_visible()
     # Rename / move / delete through the dialog (keyboard stays closed)
-    page.click(".pantry-name:has-text('Oat milk')")
+    page.click("#pantry-sections .pantry-name:has-text('Oat milk')")
     expect(page.locator("#pantry-dialog")).to_be_visible()
     assert page.evaluate("document.activeElement.tagName") == "H2"
     page.click("#pantry-delete")
     page.click("#ask-dialog button[value=ok]")
-    expect(page.locator(".pantry-name:has-text('Oat milk')")).to_have_count(0)
+    expect(page.locator("#pantry-sections .pantry-name:has-text('Oat milk')")).to_have_count(0)
     page.screenshot(path=SHOTS / "phone-7-pantry.png", full_page=True)
 
     # Low/out → shopping list; buying it restocks the pantry
@@ -861,7 +861,7 @@ def test_pantry_tabs(p, sheet):
     open_tab(page, "shopping")
     page.click(".shop-item:has-text('Rice') .shop-check")
     open_tab(page, "pantry")
-    expect(page.locator(".pantry-item", has_text="Rice").locator(".status-pill")).to_have_text("Have")
+    expect(page.locator("#pantry-sections .pantry-item", has_text="Rice").locator(".status-pill")).to_have_text("Have")
     expect(page.locator("#pantry-count")).to_be_hidden()
 
     # The search on the recipes page finds pantry items too: one tap marks low
@@ -876,10 +876,51 @@ def test_pantry_tabs(p, sheet):
     expect(hits.filter(has_text="Rice").first.locator(".status-pill")).to_have_text("Low")
     expect(page.locator("#pantry-count")).to_have_text("1")
     expect(page.locator("#view-browse")).to_be_visible()  # still in the results
+    # From the recipes page, recipes come first and the pantry after them
+    page.fill("#search", "o")
+    expect(page.locator("#pantry-results")).to_be_visible()
+    expect(page.locator("#recipe-list .recipe-card").first).to_be_visible()
+    assert page.evaluate("document.getElementById('recipe-list').compareDocumentPosition(document.getElementById('pantry-results')) & Node.DOCUMENT_POSITION_FOLLOWING")
     page.fill("#search", "")
     expect(page.locator("#view-browse")).to_be_hidden()
     open_tab(page, "pantry")
-    rice_pill = page.locator(".pantry-item", has_text="Rice").first.locator(".status-pill")
+
+    # The pantry's bar is the same search, with pantry items first
+    page.click("#pantry-add-input")
+    page.keyboard.type("o")
+    expect(page.locator("#view-browse")).to_be_visible()
+    expect(page.locator("#view-pantry")).to_be_visible()  # lies on the pantry page
+    expect(page.locator("#view-list")).to_be_hidden()
+    expect(page.locator(".tab[data-tab=pantry]")).to_have_class(re.compile("active"))
+    expect(page.locator("#pantry-dock")).to_be_visible()
+    expect(page.locator("#list-dock")).to_be_hidden()
+    expect(page.locator("#pantry-results")).to_be_visible()
+    expect(page.locator("#recipe-results-heading")).to_be_visible()
+    assert page.evaluate("document.getElementById('pantry-results').compareDocumentPosition(document.getElementById('recipe-list')) & Node.DOCUMENT_POSITION_FOLLOWING")
+    page.screenshot(path=SHOTS / "phone-pantry-search.png")
+    # A recipe opened from the results closes back to them
+    page.locator("#recipe-list .recipe-card").first.click()
+    expect(page.locator("#view-recipe")).to_be_visible()
+    expect(page.locator("#view-pantry")).to_be_visible()
+    expect(page.locator("#pantry-dock")).to_be_hidden()
+    page.wait_for_timeout(350)  # the sheet is still rising
+    page.keyboard.press("Escape")
+    expect(page.locator("#view-recipe")).to_be_hidden()
+    expect(page.locator("#view-browse")).to_be_visible()
+    expect(page.locator("#pantry-add-input")).to_have_value("o")
+    # Nothing found: + adds it, and the results close
+    page.fill("#pantry-add-input", "Za'atar")
+    expect(page.locator("#no-results")).to_contain_text("Tap + to add it to the pantry")
+    page.click("#pantry-add button[type=submit]")
+    expect(page.locator("#view-browse")).to_be_hidden()
+    expect(page.locator("#pantry-add-input")).to_have_value("")
+    expect(page.locator("#pantry-sections .pantry-name", has_text="Za'atar")).to_be_visible()
+    page.click("#pantry-sections .pantry-name:has-text(\"Za'atar\")")
+    page.click("#pantry-delete")
+    page.click("#ask-dialog button[value=ok]")
+    expect(page.locator("#pantry-sections .pantry-name", has_text="Za'atar")).to_have_count(0)
+
+    rice_pill = page.locator("#pantry-sections .pantry-item", has_text="Rice").first.locator(".status-pill")
     expect(rice_pill).to_have_text("Low")
     rice_pill.click()
     rice_pill.click()  # Out → Have again
@@ -922,7 +963,7 @@ def test_pantry_tabs(p, sheet):
     # Keyboard: → to Pantry... ← back to Shopping
     other.keyboard.press("ArrowLeft")
     expect(other.locator("#view-pantry")).to_be_visible()
-    expect(other.locator(".pantry-item")).to_have_count(30)
+    expect(other.locator("#pantry-sections .pantry-item")).to_have_count(30)
     other.keyboard.press("n")
     assert other.evaluate("document.activeElement.id") == "pantry-add-input"
     other.screenshot(path=SHOTS / "laptop-5-pantry.png")
@@ -1219,7 +1260,7 @@ def test_pantry_categories(p, sheet):
     expect(page.locator(".shop-section", has_text="Dry goods")).to_contain_text("Basmati rice")
 
     # Put an item in the new category
-    page.click(".pantry-name:has-text('Soy sauce')")
+    page.click("#pantry-sections .pantry-name:has-text('Soy sauce')")
     page.select_option("#pantry-section", "Top shelf")
     page.click("#pantry-form button[value=save]")
     expect(page.locator(".shop-section", has_text="Top shelf")).to_contain_text("Soy sauce")
