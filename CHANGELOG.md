@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-26 e
+- Suggestion card: × now puts it away (it opened the recipe before).
+- Shopping list: the "For: …" line goes away once the list is empty.
+- The nature scene behind the glass is much softer, about as blurred as it looks through a panel.
+
 ## 2026-11-26 d
 - Behind the glass: a blurred nature scene, a forest lake at dusk in dark mode and a birch meadow in the morning in light mode.
 - Recipes page: the question is gone; "Need an idea?", Meals and Sauces sit at the bottom, in thumb reach.

@@ -115,5 +115,5 @@ def finish(img, name, blur):
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    finish(dark_scene(), "nature-dark.webp", 10)
-    finish(light_scene(), "nature-light.webp", 18)
+    finish(dark_scene(), "nature-dark.webp", 26)
+    finish(light_scene(), "nature-light.webp", 28)

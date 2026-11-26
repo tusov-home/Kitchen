@@ -77,7 +77,8 @@ export function renderShopping() {
   recipesLine.textContent = recipes.length
     ? "For: " + recipes.map((r) => r.title + (r.servings ? " (" + r.servings + ")" : "")).join(" · ")
     : "";
-  recipesLine.hidden = recipes.length === 0;
+  // An empty list says so on its own; the old "For:" line would be noise.
+  recipesLine.hidden = recipes.length === 0 || p.total === 0;
 
   progressBox.hidden = p.total === 0;
   progressText.textContent = p.done + " of " + p.total + " ticked";

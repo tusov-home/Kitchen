@@ -2128,6 +2128,7 @@ a.plan-row {
 }
 
 .suggestion-owners,
+.suggestion-close,
 .suggestion-actions {
   position: relative;
   z-index: 2;

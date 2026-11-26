@@ -192,6 +192,10 @@ def test_phone(p, sheet):
     expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
     expect(page.locator("#suggestion-reason")).to_have_text("4 servings")
     page.screenshot(path=SHOTS / "phone-plan-card.png")
+    # × puts the card away (it must not open the recipe underneath)
+    page.tap("#suggestion-close")
+    expect(page.locator("#suggestion")).to_be_hidden()
+    expect(page.locator("#view-recipe")).to_be_hidden()
     page.click("#plan-row")
     expect(page.locator("#view-plan")).to_be_visible()
     # Review: cooked goes into the notes, stars from 1 to 5
@@ -210,6 +214,7 @@ def test_phone(p, sheet):
     page.click("#ask-dialog button[value=ok]")
     expect(page.locator("#plan-empty")).to_be_visible()
     close_recipe(page)
+    open_suggestion(page)
     expect(page.locator("#suggestion-label")).to_contain_text("Suggestion for")  # daily ideas again
     # Clear the shopping list again, for the laptop's turn
     page.goto(BASE + "#/shopping")
@@ -1159,6 +1164,12 @@ def test_add_from_recipe(p):
     open_tab(page, "shopping")
     expect(page.locator(".shop-name").filter(has_text="aubergines")).to_have_text("4 aubergines")
     expect(page.locator("#shop-recipes")).to_contain_text("Miso Aubergine with Soba (4)")
+    # Everything bought and cleared: the "For:" line goes too
+    for _ in range(page.locator("#shop-sections .shop-check").count()):
+        page.locator("#shop-sections .shop-check").first.click()
+    page.click("#shop-remove-ticked")
+    expect(page.locator("#shop-empty")).to_be_visible()
+    expect(page.locator("#shop-recipes")).to_be_hidden()
     assert not errors, errors
     print("add from recipe: ok")
 
