@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-27 c
+- Cards are a little more see-through (a recipe stays frosted enough that the card under it is only a blur).
+- The daily suggestion pops up as its own card at the bottom, with the handle and a shade behind it; pull it down, tap the shade, Back or Esc to close.
+- While swiping a recipe, a small label says what letting go will do: "Keep pulling for the next recipe", then "Let go for the next recipe" (or "…add it to the cooking plan") once it will.
+- Fix: the Recipes tab always goes back to the recipes page (it sometimes stopped one page short).
+
 ## 2026-11-27 b
 - Sheets (meals, sauces, search, the plan, a recipe) are floating frosted cards: a gap on every side, rounded all round, the handle on top. They rise and settle in like a card set down.
 - Swiping a recipe moves it like a card: it tilts a little as it follows your finger and flies off turned, the next one comes in the same way; its bottom bar moves with it.

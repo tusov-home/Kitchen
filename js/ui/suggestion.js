@@ -4,8 +4,8 @@
 // Once the cooking plan is shopped for, the card shows the planned meals
 // instead (still to cook first), and the arrows step through those.
 // The card only shows when asked for: "Need an idea?" opens it (address
-// #/idea), and it closes like a sheet: pull it down, tap beside it, phone
-// Back or Esc. It starts put away every time the app opens.
+// #/idea) as a pop-up card at the bottom, and it closes like a sheet: pull
+// it down, tap the shade beside it, phone Back or Esc. It starts put away every time the app opens.
 import * as storage from "../storage.js";
 import { dailySuggestions, activeOwners, toggleOwner, recipesOfOwners, initial } from "../lib/suggest.js";
 import { allOwners } from "../lib/recipes.js";
@@ -271,8 +271,10 @@ export function setSuggestionOpen(open) {
   box.style.transform = "";
   box.style.opacity = "";
   renderSuggestion(lastRecipes, true);
+  // It pops up like the other cards.
   if (opened && !box.hidden) {
-    showChange();
+    box.classList.add("rising");
+    box.addEventListener("animationend", () => box.classList.remove("rising"), { once: true });
   }
 }
 

@@ -108,9 +108,10 @@ above. If a look-only change turns out bigger than expected, say so.
   terracotta). The small brushed ensō stays as the app mark (sync status).
 - Recipes page: only the day ("Thursday evening") at the top; everything
   tappable sits at the bottom, in thumb reach (`.greeting` pushes it down).
-- Recipes page order: "Need an idea?" row (opens today's suggestion card in
-  its place at `#/idea`; it closes like a sheet: pull down, tap beside,
-  Back, Esc; no ×; starts put away) → "Cooking plan" row (only with
+- Recipes page order: "Need an idea?" row (opens today's suggestion as a
+  pop-up card at the bottom, `#/idea`, shade behind, handle on top; closes
+  like a sheet: pull down, tap the shade, Back, Esc; no ×; starts put away;
+  coming back from another page lands on plain `#/`) → "Cooking plan" row (only with
   planned meals) → "Meals" and "Sauces & condiments" rows, at the
   bottom; search and + in the bottom bar (`#list-dock`).
 - Everything opens the same way, as a sheet on top of the recipes page:
@@ -136,6 +137,8 @@ above. If a look-only change turns out bigger than expected, say so.
   star ratings: removed 2026-11-26 f, old `ratings` data kept and merged); shopping happens from the plan.
   Pull down from the top closes the recipe. Swipe left = next
   recipe, swipe right = add to the cooking plan, then OK = next, Cancel = undo.
+  While dragging, a pill (`#swipe-hint`) says what letting go does
+  ("Keep pulling…" until past `COMMIT_PX`, then "Let go…" in green).
   Servings are set in the plan; a planned recipe shows the planned amounts.
   The screen stays on while a recipe is open or a timer runs
   (`js/ui/screenAwake.js`). Times in the text ("20 min") start timers:

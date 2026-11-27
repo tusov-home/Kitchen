@@ -198,9 +198,9 @@ def test_phone(p, sheet):
     swipe_down(page, box["y"] + 30, box["y"] + 230, x=box["x"] + box["width"] / 2)
     expect(page.locator("#suggestion")).to_be_hidden()
     expect(page.locator("#view-recipe")).to_be_hidden()  # it didn't open the dish
-    # ... tap beside it ...
+    # ... tap the shade beside it ...
     open_suggestion(page)
-    page.tap(".greeting")
+    page.tap("#recipe-backdrop", position={"x": 200, "y": 150})
     expect(page.locator("#suggestion")).to_be_hidden()
     # ... or phone Back
     open_suggestion(page)
@@ -420,7 +420,8 @@ def test_laptop_second_device(p, sheet):
     page.click("#suggestion-next")
     expect(page.locator("#suggestion-link")).not_to_have_text(first)
     # Search: results open in a sheet on top, while typing goes on below
-    page.keyboard.press("/")
+    page.keyboard.press("/")  # puts the open suggestion away first
+    expect(page.locator("#search")).to_be_focused()
     page.keyboard.type("shak")
     expect(page.locator("#view-browse")).to_be_visible()
     expect(page.locator("#browse-title")).to_have_text("Search")
@@ -482,8 +483,11 @@ def test_laptop_second_device(p, sheet):
     page.keyboard.press("Escape")
     panel = page.locator("#view-browse")
     expect(panel).to_be_hidden()
-    open_suggestion(page)
     expect(page.locator("#add-recipe")).to_be_visible()
+    open_suggestion(page)
+    expect(page.locator("#add-recipe")).to_be_hidden()  # the pop-up card covers the bar
+    page.keyboard.press("Escape")
+    expect(page.locator("#add-recipe")).to_be_visible()  # closed (Back has finished)
     # A opens the meals and closes them again; S switches to sauces
     page.keyboard.press("a")
     expect(panel).to_be_visible()
@@ -896,6 +900,7 @@ def test_pantry_tabs(p, sheet):
 
     # The search on the recipes page finds pantry items too: one tap marks low
     open_tab(page, "list")
+    expect(page.locator("#view-list")).to_be_visible()
     page.click("#search")
     page.keyboard.type("ric")
     expect(page.locator("#view-browse")).to_be_visible()
@@ -1104,6 +1109,8 @@ def test_meals_and_sauces(p):
     expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
     expect(page.locator("#suggestion-next")).to_be_disabled()
     assert not page.evaluate("document.documentElement.scrollHeight > window.innerHeight")
+    page.go_back()  # put the suggestion away
+    expect(page.locator("#suggestion")).to_be_hidden()
     # Search finds both, with a label on the sauce
     page.fill("#search", "i")
     expect(page.locator(".recipe-card")).to_have_count(2)
@@ -1294,7 +1301,7 @@ def test_recipe_swipe(p):
     expect(title).to_have_text(cards[0])
     swipe(page, 330, 120, lift=False)
     page.wait_for_timeout(50)  # shows on the next screen refresh
-    expect(page.locator("#swipe-hint")).to_have_text("Next recipe")
+    expect(page.locator("#swipe-hint")).to_have_text("Let go for the next recipe")
     page.evaluate("""() => {
         const t = new Touch({ identifier: 1, target: document.body, clientX: 330, clientY: 400 });
         document.body.dispatchEvent(new TouchEvent("touchcancel", { touches: [], changedTouches: [t], bubbles: true }));

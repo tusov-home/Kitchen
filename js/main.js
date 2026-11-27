@@ -123,6 +123,10 @@ function onPantrySearch(text) {
 function searchKey() {
   if (current.screen === "browse" && getBrowse() === "pantry") {
     focusPantryAdd();
+  } else if (current.screen === "list" && current.id === "idea") {
+    // The suggestion covers the search bar: put it away first.
+    window.addEventListener("hashchange", () => setTimeout(focusSearch, 0), { once: true });
+    goBack("#/");
   } else {
     focusSearch();
   }
@@ -169,6 +173,14 @@ function route() {
     document.activeElement.blur();
   }
   // Show first, so the editor can put the cursor in the text box.
+  // Back onto #/idea from another page (not from a recipe opened from the
+  // card): the plain recipes page, so the pop-up doesn't surprise you.
+  if (current.screen === "list" && current.id === "idea" && cameFrom && cameFrom !== "list" && cameFrom !== "recipe") {
+    go("#/", true);
+    return;
+  }
+  // #/idea: the suggestion card is open; any other address puts it away.
+  setSuggestionOpen(current.screen === "list" && current.id === "idea");
   showView(current.screen);
 
   if (current.screen === "recipe") {
@@ -241,8 +253,6 @@ function route() {
     renderSettings(); // fills in the saved name and sync link
   } else {
     document.title = "Kitchen";
-    // #/idea: the suggestion card is open; any other address puts it away.
-    setSuggestionOpen(current.id === "idea");
     // Back on the recipes page, the search starts empty again.
     if (getSearch()) {
       clearSearch();
@@ -346,7 +356,14 @@ initTimers();
 initHaptics();
 initAsk();
 initRecipe();
-document.getElementById("recipe-backdrop").addEventListener("click", closeRecipeSheet);
+// A tap on the shade closes what lies on top: a sheet, or the suggestion.
+document.getElementById("recipe-backdrop").addEventListener("click", function () {
+  if (current.screen === "list" && current.id === "idea") {
+    goBack("#/");
+  } else {
+    closeRecipeSheet();
+  }
+});
 onRecipeSwipe(swipeRecipe);
 initPlan();
 initRecipeJump();

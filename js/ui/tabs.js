@@ -1,6 +1,6 @@
 // Page icons in the top bar: Recipes · Shopping · Pantry · Settings. Tap a tab, swipe
 // left/right anywhere on a page, or press ← / → on the laptop.
-import { go, goBack } from "./router.js";
+import { go, goBack, closeToList } from "./router.js";
 import * as storage from "../storage.js";
 
 export const TABS = [
@@ -98,8 +98,12 @@ export function goToTab(tabId) {
   }
   const fromIndex = tabIndex(from);
   swipeDirection = fromIndex === -1 ? 0 : targetIndex > fromIndex ? 1 : -1;
-  if (tabId === "list" || (!isTabScreen(from) && tabOf(from) === tabId)) {
-    // Back to Recipes, or from a sheet back to the page under it.
+  if (tabId === "list") {
+    // Back to Recipes: all the way to where the app started, however many
+    // steps lie in between.
+    closeToList();
+  } else if (!isTabScreen(from) && tabOf(from) === tabId) {
+    // From a sheet back to the page under it.
     goBack(target.hash());
   } else if (isSheet(from) || (isTabScreen(from) && from !== "list")) {
     // Leaving a recipe closes it: Back and swiping lead to Recipes, not to it.
@@ -175,15 +179,24 @@ function canSwipe(screen) {
 // finger movement made the whole page work out its layout again.
 let hintSide = "";
 
+// Not far enough yet, letting go springs the card back; past the line it
+// does the swipe. The words say which.
+const HINTS = {
+  "left-short": "Keep pulling for the next recipe",
+  "left-go": "Let go for the next recipe",
+  "right-short": "Keep pulling to add it to the plan",
+  "right-go": "Let go to add it to the cooking plan",
+};
+
 function showHint(dx) {
-  const side = dx < 0 ? "left" : "right";
-  if (side !== hintSide) {
-    hintSide = side;
-    swipeHint.textContent = dx < 0 ? "Next recipe" : "Add to plan";
-    swipeHint.classList.toggle("from-left", dx > 0);
+  const state = (dx < 0 ? "left" : "right") + (Math.abs(dx) >= COMMIT_PX ? "-go" : "-short");
+  if (state !== hintSide) {
+    hintSide = state;
+    swipeHint.textContent = HINTS[state];
+    swipeHint.classList.toggle("ready", state.endsWith("-go"));
     swipeHint.hidden = false;
   }
-  swipeHint.style.opacity = String(Math.min(Math.abs(dx) / COMMIT_PX, 1));
+  swipeHint.style.opacity = String(Math.min(Math.abs(dx) / 25, 1));
 }
 
 function hideHint() {
