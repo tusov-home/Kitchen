@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-27 b
+- Sheets (meals, sauces, search, the plan, a recipe) are floating frosted cards: a gap on every side, rounded all round, the handle on top. They rise and settle in like a card set down.
+- Swiping a recipe moves it like a card: it tilts a little as it follows your finger and flies off turned, the next one comes in the same way; its bottom bar moves with it.
+- Meals, sauces and search float above the search bar, which stays usable.
+
 ## 2026-11-27 a
 - Fix: the Settings page showed an empty name and sync link (since 2026-11-26 g). Nothing was lost; the page just didn't fill them in.
 

@@ -1221,7 +1221,9 @@ def test_recipe_layout(p):
     dock = page.locator("#recipe-dock")
     expect(dock).to_be_visible()
     page.wait_for_timeout(450)  # the sheet finishes rising
-    assert page.evaluate("document.getElementById('recipe-dock').getBoundingClientRect().bottom") == page.evaluate("innerHeight")
+    # ... as the bottom edge of the floating recipe card
+    edges = page.evaluate("[document.getElementById('recipe-dock').getBoundingClientRect().bottom, document.getElementById('view-recipe').getBoundingClientRect().bottom, innerHeight]")
+    assert abs(edges[0] - (edges[1] - 1)) <= 1 and edges[1] < edges[2], edges
     expect(page.locator(".jump-button")).to_have_text(["Notes", "Ingredients", "Method"])
     page.screenshot(path=SHOTS / "phone-recipe-dock.png")
     # Jumping brings the heading under the top bar, and marks it

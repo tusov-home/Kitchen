@@ -141,6 +141,7 @@ export function renderTabs(screen, view) {
     page.classList.remove("sheet-closing");
     // A leftover slide class would replay whenever the page reappears.
     page.classList.remove("slide-from-right", "slide-from-left");
+    syncDock(page);
   }
   if (view && swipeDirection !== 0) {
     const name = swipeDirection > 0 ? "slide-from-right" : "slide-from-left";
@@ -190,10 +191,26 @@ function hideHint() {
   swipeHint.hidden = true;
 }
 
+// A sheet's bottom bar is the bottom edge of the card, so it moves with it:
+// same movement, turning around the card's middle, not its own.
+const DOCKS = { "view-recipe": "recipe-dock", "view-plan": "plan-dock" };
+
+function syncDock(view) {
+  const dock = document.getElementById(DOCKS[view.id] || "");
+  if (!dock) {
+    return;
+  }
+  dock.style.transformOrigin = "50% " + (view.offsetTop + view.offsetHeight / 2 - dock.offsetTop) + "px";
+  dock.style.transition = view.style.transition;
+  dock.style.transform = view.style.transform;
+  dock.style.opacity = view.style.opacity;
+}
+
 // Follows the finger down, a bit slower, as if the page were heavy.
 function dragDown(view, dy) {
   view.style.transition = "none";
   view.style.transform = "translate3d(0, " + dy * 0.6 + "px, 0)";
+  syncDock(view);
 }
 
 // The top sheet sinks away, then it closes. The shade behind it only fades
@@ -206,6 +223,7 @@ export function closeRecipeSheet() {
   const view = currentView();
   view.style.transform = "";
   view.style.transition = "";
+  syncDock(view);
   view.classList.add("sheet-closing");
   if (sheets.landsHome()) {
     document.body.classList.add("shade-out");
@@ -221,9 +239,12 @@ function currentView() {
 
 // Moves the page with the finger (dx pixels sideways).
 // Only moves the page, so the phone can slide what it already drew.
+// A recipe is a card: it tilts a little as it follows the finger.
 function dragTo(view, dx) {
   view.style.transition = "none";
-  view.style.transform = "translate3d(" + dx + "px, 0, 0)";
+  const tilt = getScreen() === "recipe" ? " rotate(" + (dx / window.innerWidth) * 8 + "deg)" : "";
+  view.style.transform = "translate3d(" + dx + "px, 0, 0)" + tilt;
+  syncDock(view);
 }
 
 // While dragging, the page gets its own layer, and moves at most once per
@@ -254,6 +275,7 @@ function springBack(view) {
   view.style.transition = "transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.2s ease-out";
   view.style.transform = "";
   view.style.opacity = "";
+  syncDock(view);
 }
 
 // Far enough: the page slides out, then the next one slides in.
@@ -266,9 +288,11 @@ function slideOut(view, direction, whenDone) {
   view.style.transition = "transform 0.18s cubic-bezier(0.3, 0.6, 0.6, 1), opacity 0.18s linear";
   // A recipe leaves whole, like a card; a page fades into the next one.
   const card = getScreen() === "recipe";
-  const distance = window.innerWidth * (card ? 1.05 : 0.6);
-  view.style.transform = "translate3d(" + (direction > 0 ? -1 : 1) * distance + "px, 0, 0)";
+  const distance = window.innerWidth * (card ? 1.15 : 0.6);
+  const side = direction > 0 ? -1 : 1;
+  view.style.transform = "translate3d(" + side * distance + "px, 0, 0)" + (card ? " rotate(" + side * 9 + "deg)" : "");
   view.style.opacity = card ? "" : "0";
+  syncDock(view);
   let done = false;
   const finish = function () {
     if (!done) {

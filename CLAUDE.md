@@ -94,7 +94,13 @@ above. If a look-only change turns out bigger than expected, say so.
   blurred nature scene (`backgrounds/`, painted by
   `tools/make_backgrounds.py`: forest lake at dusk for dark, birch meadow
   for light) with a thin veil and a little grain (`body::before/::after`). Blur only on panels over the page (rows, top
-  bar, bottom bars); sheets stay solid so scrolling stays smooth. The stone
+  bar, bottom bars). Sheets are floating frosted cards (since 2026-11-27 b):
+  `--card-gap` on every side, rounded all round, handle on top,
+  `--sheet-glass` (a recipe uses the near-solid `--sheet-solid`, as it lies
+  on other cards). They rise and settle in (`sheet-up`); a swiped recipe
+  tilts with the finger and flies off turned. Recipe/plan docks are the
+  card's bottom edge and move with it (`syncDock` in `tabs.js`). Meals,
+  sauces and search float above the search bar (`#list-dock` stays usable). The stone
   texture, Mincho serif and large ensō were retired (Tõnis found them heavy).
 - Friendly shapes: big radii (`--radius*`), rows with a tinted icon tile, a
   title and a muted line below, the count on the right. The active tab sits
