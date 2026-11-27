@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-27 a
+- Fix: the Settings page showed an empty name and sync link (since 2026-11-26 g). Nothing was lost; the page just didn't fill them in.
+
 ## 2026-11-26 g
 - The suggestion card closes like the other sheets: pull it down, tap beside it, phone Back or Esc. The × is gone.
 - The Projects page is gone; the app is recipes, shopping and pantry. Old projects stay in the Google Sheet, unread.

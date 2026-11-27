@@ -991,6 +991,9 @@ def test_pantry_tabs(p, sheet):
     watch_errors(other, errors)
     other.goto(BASE + "#/settings")
     expect(other.locator("#view-settings")).to_be_visible()
+    # The page shows what this phone has saved
+    expect(other.locator("#my-name")).to_have_value("Tõnis")
+    expect(other.locator("#sync-url")).to_have_value(SHEET_URL)
     # Keyboard: ← from Settings to Pantry (no Projects page any more)
     other.keyboard.press("ArrowLeft")
     expect(other.locator("#view-pantry")).to_be_visible()

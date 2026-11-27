@@ -237,6 +237,8 @@ function route() {
       clearPantrySearch();
     }
     renderPantry();
+  } else if (current.screen === "settings") {
+    renderSettings(); // fills in the saved name and sync link
   } else {
     document.title = "Kitchen";
     // #/idea: the suggestion card is open; any other address puts it away.
