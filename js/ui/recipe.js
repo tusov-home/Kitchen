@@ -8,6 +8,7 @@ import { bodyWithoutTitle, canEdit } from "../lib/recipes.js";
 import { renderMarkdown } from "../lib/markdown.js";
 import { formatAmount } from "../lib/scale.js";
 import { renderJump } from "./recipeJump.js";
+import { decorateIngredients, initRecipePantry } from "./recipePantry.js";
 import { nextRecipeId } from "./recipeQueue.js";
 import { slideInNext } from "./tabs.js";
 import { go, goBack } from "./router.js";
@@ -48,6 +49,7 @@ function renderBody(recipe) {
   body.innerHTML = renderMarkdown(bodyWithoutTitle(recipe.text, recipe.title), { scale: factor });
   linkTimes(body); // "20 min" becomes a button that starts a timer
   renderJump(body);
+  decorateIngredients(); // tap an ingredient to mark it low in the pantry
 }
 
 // Returns false if the recipe doesn't exist (e.g. deleted on the other phone).
@@ -177,6 +179,7 @@ export function swipeRecipe(direction) {
 }
 
 export function initRecipe() {
+  initRecipePantry(body);
   body.addEventListener("click", function (event) {
     const time = event.target.closest(".time-link");
     if (time) {

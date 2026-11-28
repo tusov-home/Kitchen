@@ -177,7 +177,13 @@ export function renderMarkdown(source, options) {
         html.push("<" + type + ">");
         listType = type;
       }
-      html.push("<li>" + inline(withAmounts(scaled((bullet || numbered)[1], type))) + "</li>");
+      const itemText = (bullet || numbered)[1];
+      // Ingredient lines carry their text, so the recipe screen can match
+      // them with the pantry (tap a line to mark it running low).
+      const open = type === "ul" && tracker.hasIngredientSection && tracker.isInIngredients()
+        ? '<li class="ing" data-ing="' + escapeHtml(itemText.replace(/\*\*|__/g, "")) + '">'
+        : "<li>";
+      html.push(open + inline(withAmounts(scaled(itemText, type))) + "</li>");
       continue;
     }
 

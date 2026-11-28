@@ -106,6 +106,16 @@ export function setStatus(id, status) {
   return pantry.update(id, { status: status });
 }
 
+// From a recipe: sets the status of a pantry item, or adds the item with
+// that status when it isn't in the pantry yet.
+export function markIngredient(id, title, status) {
+  if (id && pantry.get(id)) {
+    return setStatus(id, status);
+  }
+  const item = addItem(title);
+  return item ? setStatus(item.id, status) : null;
+}
+
 // Adds the common staples you don't have on the list yet.
 export function addStaples() {
   let added = 0;

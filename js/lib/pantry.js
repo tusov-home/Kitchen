@@ -205,3 +205,39 @@ export function searchPantry(items, query) {
       return startsA - startsB || a.title.localeCompare(b.title, undefined, { sensitivity: "base" });
     });
 }
+
+// ---------- Ingredients in a recipe ----------
+
+// The pantry name for a recipe's ingredient line, without the amount and
+// the details: "2 tbsp olive oil" → "Olive oil", "1 tin cannellini beans
+// (400 g), with the liquid" → "Cannellini beans".
+export function ingredientName(line) {
+  const name = parseIngredient(line).name
+    .replace(/\([^)]*\)/g, " ")
+    .split(/,|;| to serve\b| for serving\b| to taste\b| for frying\b| if needed\b/i)[0]
+    .replace(/^of\s+/i, "")
+    .replace(/\b(large|medium|small|fresh|about|approx\.?)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
+}
+
+// The pantry item an ingredient line uses, whatever its status, or null.
+// When several fit ("Salt" and "Black pepper" for "salt and black
+// pepper"), the one with the longest name wins.
+export function matchPantryItem(items, line) {
+  const name = ingredientName(line);
+  if (!name) {
+    return null;
+  }
+  let best = null;
+  let bestWords = 0;
+  for (const item of items) {
+    const words = nameKey(item.title).split(" ").filter(Boolean).length;
+    if (words > bestWords && pantryCovers(item.title, name)) {
+      best = item;
+      bestWords = words;
+    }
+  }
+  return best;
+}

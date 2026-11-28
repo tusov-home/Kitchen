@@ -2857,3 +2857,100 @@ textarea {
   font-weight: 700;
   letter-spacing: 0;
 }
+
+/* Pantry while cooking: tap an ingredient for Have / Low / Out */
+.recipe-body li.ing {
+  cursor: pointer;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.recipe-body li.ing[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.recipe-body li.ing:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ing-hint {
+  margin: -0.25rem 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.ing-status {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+}
+
+.ing-status.status-low {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+
+.ing-status.status-out {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+
+.ing-chips {
+  margin: 0.4rem 0 0.2rem;
+  cursor: default;
+}
+
+.ing-chips-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ing-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ing-chip {
+  min-width: 4.25rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ing-chip.selected {
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.ing-chip.chip-have.selected {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.ing-chip.chip-low.selected {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+
+.ing-chip.chip-out.selected {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}

@@ -141,3 +141,31 @@ test("searchPantry: anywhere in the name, starts first, ignores case and accents
   assert.deepEqual(searchPantry(items, "  "), []);
   assert.deepEqual(searchPantry(items, "zz"), []);
 });
+
+// ---------- Pantry while cooking ----------
+import { ingredientName, matchPantryItem } from "../js/lib/pantry.js";
+
+test("ingredient lines become pantry names", () => {
+  assert.equal(ingredientName("2 tbsp olive oil"), "Olive oil");
+  assert.equal(ingredientName("1 tin cannellini beans (400 g), with the liquid"), "Cannellini beans");
+  assert.equal(ingredientName("2 medium sweet potatoes (about 600 g)"), "Sweet potatoes");
+  assert.equal(ingredientName("1 bunch fresh coriander (about 30 g)"), "Coriander");
+  assert.equal(ingredientName("Water, a splash if needed"), "Water");
+  assert.equal(ingredientName("**300 g** basmati rice"), "Basmati rice");
+});
+
+test("ingredient lines find their pantry item, whatever its status", () => {
+  const items = [
+    { id: "1", title: "Olive oil", status: "low" },
+    { id: "2", title: "Cumin", status: "have" },
+    { id: "3", title: "Salt", status: "have" },
+    { id: "4", title: "Black pepper", status: "out" },
+    { id: "5", title: "Rice", status: "have" },
+  ];
+  assert.equal(matchPantryItem(items, "2 tbsp olive oil").id, "1");
+  assert.equal(matchPantryItem(items, "1 tbsp ground cumin").id, "2");
+  assert.equal(matchPantryItem(items, "Salt and black pepper").id, "4");
+  assert.equal(matchPantryItem(items, "Cooked rice, to serve").id, "5");
+  assert.equal(matchPantryItem(items, "2 medium sweet potatoes"), null);
+  assert.equal(matchPantryItem(items, ""), null);
+});

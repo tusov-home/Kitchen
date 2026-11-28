@@ -64,10 +64,18 @@ test("cooked note has a readable date", () => {
 test("markdown escapes HTML and renders lists", () => {
   const html = renderMarkdown("## Ingredients\n- 200 g **feta**\n- <script>x</script>\n\n1. Heat pan\n2. Fry");
   assert.match(html, /<h3>Ingredients<\/h3>/);
-  assert.match(html, /<li>200 g <strong>feta<\/strong><\/li>/);
+  assert.match(html, /<li class="ing" data-ing="200 g feta">200 g <strong>feta<\/strong><\/li>/);
+  assert.match(html, /data-ing="&lt;script&gt;x&lt;\/script&gt;"/);
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /<ol>\n<li>Heat pan<\/li>/);
+});
+
+test("only ingredient bullets are marked for the pantry", () => {
+  const html = renderMarkdown("Intro\n- not an ingredient\n\n## Ingredients\n- 1 onion\n\n## Method\n- Chop the onion");
+  assert.match(html, /<li>not an ingredient<\/li>/);
+  assert.match(html, /<li class="ing" data-ing="1 onion">/);
+  assert.match(html, /<li>Chop the onion/);
 });
 
 test("markdown renders tables", () => {

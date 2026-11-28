@@ -1062,6 +1062,106 @@ def test_add_from_recipe(p):
     print("add from recipe: ok")
 
 
+CHILLI = """# Sweet Potato Chilli
+
+INGREDIENTS
+- 2 medium sweet potatoes (about 600 g)
+- 2 tbsp olive oil
+- 1 tin chopped tomatoes (400 g)
+- Salt and black pepper
+
+METHOD
+1. Roast the sweet potatoes for 35 min.
+2. Simmer everything for 30 min.
+"""
+
+
+def test_pantry_while_cooking(p):
+    """Tap an ingredient in a recipe to mark it Low / Out in the pantry."""
+    browser = p.chromium.launch()
+    ctx = browser.new_context(**p.devices["Pixel 7"], color_scheme="dark")
+    ctx.add_init_script(
+        "if (!localStorage.getItem('kitchen.settings.v1')) {"
+        " localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi'}));"
+        " localStorage.setItem('kitchen.pantry.v1', JSON.stringify(["
+        "  {id: 'p1', title: 'Olive oil', section: 'Oils, vinegars & sauces', status: 'have', updatedAt: 1}]));"
+        "}")
+    page = ctx.new_page()
+    errors = []
+    watch_errors(page, errors)
+    page.goto(BASE)
+    page.click("#add-recipe")
+    page.fill("#edit-text", CHILLI)
+    page.click("#edit-form button[type=submit]")
+    expect(page.locator("#view-recipe")).to_be_visible()
+    lines = page.locator("#recipe-body li.ing")
+    expect(lines).to_have_count(4)
+    expect(page.locator("#recipe-body .ing-hint")).to_be_visible()
+    expect(page.locator("#recipe-body ol li.ing")).to_have_count(0)  # method steps are not ingredients
+
+    # A pantry item: Have is selected; Low marks it, the chips close, a label shows
+    oil = lines.filter(has_text="olive oil")
+    oil.click()
+    expect(oil.locator(".ing-chips-label")).to_have_text("Olive oil")
+    expect(oil.locator(".ing-chip.selected")).to_have_text("Have")
+    page.screenshot(path=SHOTS / "phone-recipe-pantry-chips.png")
+    oil.locator(".ing-chip[data-status=low]").click()
+    expect(oil.locator(".ing-chips")).to_have_count(0)
+    expect(oil.locator(".ing-status")).to_have_text("Low")
+    expect(page.locator("#toast")).to_contain_text("Olive oil: Low")
+    status = page.evaluate("JSON.parse(localStorage.getItem('kitchen.pantry.v1')).find(i => i.id === 'p1').status")
+    assert status == "low", status
+
+    # Not in the pantry yet: Out adds it
+    potatoes = lines.filter(has_text="sweet potatoes")
+    potatoes.click()
+    expect(potatoes.locator(".ing-chips-label")).to_contain_text("Sweet potatoes · not in the pantry yet")
+    expect(potatoes.locator(".ing-chip.selected")).to_have_count(0)
+    potatoes.locator(".ing-chip[data-status=out]").click()
+    expect(potatoes.locator(".ing-status")).to_have_text("Out")
+    added = page.evaluate("JSON.parse(localStorage.getItem('kitchen.pantry.v1')).find(i => i.title === 'Sweet potatoes')")
+    assert added and added["status"] == "out" and added["section"] == "Fruit & veg", added
+    expect(page.locator("#pantry-count")).to_have_text("2")
+
+    # Tapping a line again closes it; only one line is open at a time
+    tomatoes = lines.filter(has_text="tomatoes")
+    tomatoes.click()
+    expect(tomatoes.locator(".ing-chips")).to_have_count(1)
+    lines.filter(has_text="Salt").click()
+    expect(page.locator("#recipe-body .ing-chips")).to_have_count(1)
+    lines.filter(has_text="Salt").click(position={"x": 30, "y": 8})
+    expect(page.locator("#recipe-body .ing-chips")).to_have_count(0)
+
+    # Timers in the method still work
+    page.locator("#recipe-body .time-link").first.click()
+    expect(page.locator("#recipe-body .ing-chips")).to_have_count(0)
+
+    # Keyboard: Enter opens a line and focuses its chip, Enter on a chip sets it
+    oil.focus()
+    page.keyboard.press("Enter")
+    expect(oil.locator(".ing-chip.selected")).to_be_focused()
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    expect(oil.locator(".ing-status")).to_have_text("Out")
+
+    # No sideways scrolling at narrow widths, chips open
+    for width in (340, 360, 412):
+        page.set_viewport_size({"width": width, "height": 800})
+        potatoes.click()
+        overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth"
+                                 " || document.getElementById('view-recipe').scrollWidth > document.getElementById('view-recipe').clientWidth")
+        assert not overflow, width
+        potatoes.locator(".ing-chips").scroll_into_view_if_needed()
+        page.screenshot(path=SHOTS / f"phone-recipe-pantry-{width}.png")
+        potatoes.click(position={"x": 30, "y": 8})
+    page.emulate_media(color_scheme="light")
+    potatoes.click()
+    page.screenshot(path=SHOTS / "phone-recipe-pantry-light.png")
+    assert not errors, errors
+    browser.close()
+    print("pantry while cooking: ok")
+
+
 def test_meals_and_sauces(p):
     """Two kinds of recipe, each with its own row."""
     ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
@@ -1666,6 +1766,7 @@ def main():
             test_pantry_tabs(p, sheet)
             test_installable_and_offline(p)
             test_add_from_recipe(p)
+            test_pantry_while_cooking(p)
             test_meals_and_sauces(p)
             test_recipe_layout(p)
             test_recipe_swipe(p)

@@ -25,6 +25,7 @@ import { initTabs, renderTabs, setSheetOwner, goToTab, stepTab, onRecipeSwipe, c
 import { pantry, pantrySections } from "./pantryState.js";
 import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
 import { initPantrySections, openSections } from "./ui/pantrySections.js";
+import { decorateIngredients } from "./ui/recipePantry.js";
 
 const views = {
   list: document.getElementById("view-list"),
@@ -318,6 +319,8 @@ pantry.onChange(function () {
     renderList(); // the pantry part of a search
   } else if (current.screen === "shopping") {
     renderShopping();
+  } else if (current.screen === "recipe") {
+    decorateIngredients(); // the Low / Out labels on the ingredients
   }
 });
 // The plan can change on the other phone too.

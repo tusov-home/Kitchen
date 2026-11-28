@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-28 a
+- Pantry while cooking: in a recipe, tap an ingredient to get Have / Low / Out for it; one more tap sets it. Lines that are low or out show a small label. Something not in the pantry yet is added with the status you pick. Restock works as before.
+
 ## 2026-11-27 c
 - Cards are a little more see-through (a recipe stays frosted enough that the card under it is only a blur).
 - The daily suggestion pops up as its own card at the bottom, with the handle and a shade behind it; pull it down, tap the shade, Back or Esc to close.
