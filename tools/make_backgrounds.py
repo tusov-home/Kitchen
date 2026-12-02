@@ -1,8 +1,10 @@
 """Draws the blurred nature scenes behind the frosted glass.
 
 Run:  python tools/make_backgrounds.py   (needs Pillow; not used by the app)
-Writes backgrounds/nature-dark.webp (a forest lake at dusk) and
-backgrounds/nature-light.webp (a misty meadow in the morning). They are
+Writes backgrounds/nature-dark.webp (a forest lake at dusk),
+backgrounds/nature-light.webp (a misty meadow in the morning), and
+backgrounds/vine-dark.webp / vine-light.webp (vines falling from above,
+behind the Meals, Sauces and search sheet). They are
 painted with simple shapes and then blurred, so they read as a soft, out
 of focus view through glass rather than a picture to look at.
 """
@@ -107,6 +109,62 @@ def light_scene():
     return img
 
 
+def leaf(draw, x, y, size, angle, colour):
+    """A pointed leaf: two arcs meeting at the tip, turned by angle."""
+    points = []
+    for i in range(13):
+        t = i / 12
+        points.append((t, 0.5 * math.sin(math.pi * t) ** 0.8))
+    for i in range(12, -1, -1):
+        t = i / 12
+        points.append((t, -0.5 * math.sin(math.pi * t) ** 0.8))
+    ca, sa = math.cos(angle), math.sin(angle)
+    shape = [(x + (px * ca - py * sa) * size, y + (px * sa + py * ca) * size) for px, py in points]
+    draw.polygon(shape, fill=colour)
+
+
+def vine(draw, x0, length, sway, seed, stem, leaves, width):
+    """One vine hanging from the top edge, swaying, with leaves on both sides."""
+    rnd = random.Random(seed)
+    phase = rnd.uniform(0, 6.3)
+    path = []
+    for i in range(0, 61):
+        t = i / 60
+        y = -20 + t * length
+        x = x0 + sway * math.sin(t * math.pi * 1.6 + phase) * t
+        path.append((x, y))
+    draw.line(path, fill=stem, width=width)
+    for i in range(3, len(path) - 1, 3):
+        x, y = path[i]
+        side = 1 if (i // 3) % 2 else -1
+        size = rnd.uniform(26, 44) * (1 - 0.35 * i / len(path))
+        angle = math.pi / 2 + side * rnd.uniform(0.7, 1.2)
+        leaf(draw, x, y, size, angle, rnd.choice(leaves))
+
+
+def vine_scene(dark):
+    img = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(img)
+    if dark:
+        sky(d, [(0, (20, 26, 24)), (0.45, (30, 38, 34)), (0.7, (44, 42, 34)), (1, (18, 22, 20))])
+        glow = Image.new("RGB", (W, H), (0, 0, 0))
+        ImageDraw.Draw(glow).ellipse([W * 0.1, H * 0.55, W * 1.1, H * 0.9], fill=(70, 58, 38))
+        img = ImageChops.screen(img, glow.filter(ImageFilter.GaussianBlur(70)))
+        d = ImageDraw.Draw(img)
+        far, near = [(34, 46, 38), (38, 52, 42)], [(48, 66, 50), (58, 78, 56), (70, 84, 58)]
+        far_stem, near_stem = (30, 40, 33), (40, 54, 42)
+    else:
+        sky(d, [(0, (214, 222, 214)), (0.5, (230, 232, 222)), (1, (208, 214, 198))])
+        far, near = [(184, 198, 178), (176, 192, 168)], [(138, 162, 118), (124, 150, 106), (150, 170, 124)]
+        far_stem, near_stem = (176, 188, 168), (128, 146, 112)
+    # far vines, small and faint, then near ones, larger and stronger
+    for i, x in enumerate([40, 150, 270, 400, 500]):
+        vine(d, x, H * random.Random(30 + i).uniform(0.45, 0.8), 40, 30 + i, far_stem, far, 4)
+    for i, x in enumerate([-10, 120, 330, 470]):
+        vine(d, x, H * random.Random(50 + i).uniform(0.55, 1.0), 60, 50 + i, near_stem, near, 6)
+    return img
+
+
 def finish(img, name, blur):
     img = img.filter(ImageFilter.GaussianBlur(blur))
     img.save(OUT / name, "WEBP", quality=72, method=6)
@@ -117,3 +175,5 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     finish(dark_scene(), "nature-dark.webp", 26)
     finish(light_scene(), "nature-light.webp", 28)
+    finish(vine_scene(True), "vine-dark.webp", 9)
+    finish(vine_scene(False), "vine-light.webp", 9)

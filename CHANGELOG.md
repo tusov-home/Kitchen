@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-02 e
+- Meals, Sauces and search: blurred vines falling from above behind the list (a dusky green in dark mode, a misty meadow green in light mode), and the recipe cards on it are see-through frosted glass again.
+
 ## 2026-12-02 d
 - Saved plans: when you finish a cooking plan, tick **Save this week to cook again later**. It's saved as "Week of …" (rename it by tapping the name). **Saved plans** sits at the bottom of the cooking plan, open when the plan is empty; **Add** puts that week's meals back in the plan at the same servings. Shared between both phones (a new "saved-plans" tab in the Sheet appears by itself; no script change).
 

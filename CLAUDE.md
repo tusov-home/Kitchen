@@ -100,7 +100,9 @@ above. If a look-only change turns out bigger than expected, say so.
   on other cards). They rise and settle in (`sheet-up`); a swiped recipe
   tilts with the finger and flies off turned. Recipe/plan docks are the
   card's bottom edge and move with it (`syncDock` in `tabs.js`). Meals,
-  sauces and search float above the search bar (`#list-dock` stays usable). The stone
+  sauces and search float above the search bar (`#list-dock` stays usable);
+  that sheet shows blurred falling vines (`backgrounds/vine-*.webp`, also
+  painted by `tools/make_backgrounds.py`) with frosted cards on top. The stone
   texture, Mincho serif and large ensō were retired (Tõnis found them heavy).
 - Friendly shapes: big radii (`--radius*`), rows with a tinted icon tile, a
   title and a muted line below, the count on the right. The active tab sits
