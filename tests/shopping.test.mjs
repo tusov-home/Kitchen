@@ -114,3 +114,28 @@ test("undoing an addition restores amounts and marks new items removed", () => {
   assert.equal(undone.salt.removed, true);
   assert.equal(undone.salt.at, 300);
 });
+
+import { recipesLeft, hasItemsLeft } from "../js/lib/shopping.js";
+
+test("the For: line only names recipes with something left to buy", () => {
+  const list = {
+    recipes: {
+      a: { title: "Ragu", servings: 4, at: 1 },
+      b: { title: "Menemen", servings: 2, at: 1 },
+      c: { title: "Soup", servings: 2, at: 1, removed: true },
+    },
+    items: {
+      x: { name: "beef", sources: ["Ragu"], checked: true, removed: false },
+      y: { name: "eggs", sources: ["Menemen", "Ragu"], checked: false, removed: false },
+      z: { name: "leek", sources: ["Soup"], checked: false, removed: false },
+    },
+  };
+  assert.deepEqual(recipesLeft(list).map((r) => r.title), ["Ragu", "Menemen"]);
+  list.items.y.checked = true;
+  assert.deepEqual(recipesLeft(list), []);
+  assert.equal(hasItemsLeft(list), true); // the leek, though its recipe is gone
+  list.items.z.removed = true;
+  assert.equal(hasItemsLeft(list), false);
+  assert.equal(hasItemsLeft(null), false);
+  assert.deepEqual(recipesLeft(null), []);
+});

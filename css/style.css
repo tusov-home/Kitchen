@@ -261,56 +261,7 @@ h3,
 
 /* ---------- List ---------- */
 
-
-/* ---------- Recipes page: suggestion first, then search ---------- */
-
-.suggestion {
-  position: relative;
-  /* clip, not hidden: the ensō sticks out, and "hidden" would let the card
-     scroll inside itself when a button in it gets the focus */
-  overflow: clip;
-  margin: 0 0 0.75rem;
-  padding: 1.5rem 1.4rem 1.25rem;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-/* "Need an idea?": a quiet row in the card's place, until it's wanted */
-.suggest-head {
-  margin: 0 0 0.6rem;
-}
-
-.suggest-open {
-  border: 1px dashed var(--border);
-  background: transparent;
-}
-
-.suggest-open .hint {
-  margin-left: 0.35rem;
-}
-
-.suggestion-head .suggestion-owners {
-  margin-left: auto;
-}
-
-
-/* A large, faint ensō resting in the corner */
-.suggestion::after {
-  content: "";
-  position: absolute;
-  right: -2.5rem;
-  bottom: -2.75rem;
-  width: 11rem;
-  height: 11rem;
-  background: var(--wood);
-  opacity: 0.12;
-  pointer-events: none;
-  -webkit-mask: url("../icons/enso-mark.png") center / contain no-repeat;
-  mask: url("../icons/enso-mark.png") center / contain no-repeat;
-}
-
-/* The recipes page fills the phone from the top bar to the bottom bar:
-   the suggestion takes all the height the rows leave. */
+/* The recipes page fills the phone from the top bar to the bottom bar. */
 body:has(#view-list:not([hidden])) {
   display: flex;
   flex-direction: column;
@@ -325,60 +276,9 @@ body:has(#view-list:not([hidden])) {
   padding-bottom: 0;
 }
 
-#view-list .suggestion {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-#view-list .suggestion::after {
-  right: -3.5rem;
-  bottom: -3.5rem;
-  width: 18rem;
-  height: 18rem;
-}
-
 /* Title in the middle of the free space, buttons at the bottom */
-#view-list .suggestion-title {
-  margin-top: auto;
-  font-size: clamp(1.55rem, 6.4vw, 1.9rem);
-}
-
-#view-list .suggestion-actions {
-  margin-top: auto;
-  padding-top: 1.25rem;
-}
 
 /* Very long names stop after three lines, so the rows below stay on screen */
-a.suggestion-title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  text-wrap: balance;
-}
-
-.suggestion-head {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.suggestion-label {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.suggestion-owners {
-  display: flex;
-  flex-shrink: 0;
-  gap: 0.4rem;
-}
 
 /* Square, and big enough for a thumb */
 button.owner-initial {
@@ -387,54 +287,6 @@ button.owner-initial {
   padding: 0;
   font-size: 1rem;
 }
-
-.suggestion-title {
-  position: relative;
-  z-index: 1;
-  display: block;
-  max-width: 30ch;
-  color: var(--text);
-  font-family: var(--font-title);
-  font-size: 1.85rem;
-  line-height: 1.3;
-  text-decoration: none;
-  text-wrap: balance;
-}
-
-.suggestion-reason {
-  margin: 0.6rem 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.suggestion-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 1.25rem;
-}
-
-.suggestion.changed .suggestion-title,
-.suggestion.changed .suggestion-reason {
-  animation: suggestion-in 0.35s ease-out;
-}
-
-@keyframes suggestion-in {
-  from { opacity: 0; transform: translateY(0.3rem); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .suggestion.changed .suggestion-title,
-  .suggestion.changed .suggestion-reason {
-    animation: none;
-  }
-}
-
-
-
-
 
 /* The browser's clear button, as a thin ink cross instead of a blue one */
 .search-row input[type="search"]::-webkit-search-cancel-button {
@@ -536,9 +388,6 @@ a.all-toggle {
   flex: 2;
   white-space: nowrap;
 }
-
-
-
 
 .filter-panel {
   margin-top: 0.5rem;
@@ -751,9 +600,6 @@ div.empty::before {
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
-
-
-
 
 .primary:disabled {
   opacity: 0.45;
@@ -1528,8 +1374,6 @@ body::after {
 
 /* Glass panels on the pages */
 .all-toggle,
-.suggestion,
-#view-list .suggestion,
 .shop-items,
 .page-dock {
   border: 1px solid var(--glass-edge);
@@ -1574,7 +1418,7 @@ body:has(#view-recipe:not([hidden])):has(#recipe-jump:not([hidden])) #recipe-doc
 body:has(#view-shopping:not([hidden])) #shop-dock,
 body:has(#view-pantry:not([hidden])):not(:has(#view-recipe:not([hidden]))) #pantry-dock,
 body:has(#view-plan:not([hidden])):not(:has(#view-recipe:not([hidden]))) #plan-dock,
-body:has(#view-list:not([hidden])):not(:has(#view-plan:not([hidden]))):not(:has(#view-recipe:not([hidden]))):not(:has(#suggestion:not([hidden]))) #list-dock {
+body:has(#view-list:not([hidden])):not(:has(#view-plan:not([hidden]))):not(:has(#view-recipe:not([hidden]))) #list-dock {
   display: block;
 }
 
@@ -1611,8 +1455,6 @@ body.has-tabbar:has(#view-list:not([hidden])) {
 body:has(#view-browse:not([hidden])) #pantry-restock {
   display: none;
 }
-
-
 
 /* Makes room for it; also lifts pop-up messages above it */
 /* The recipe's own variable: changing --tabbar-h would change the page
@@ -1780,9 +1622,6 @@ html {
 }
 
 /* Let go without moving back, once the sheet hides it */
-.suggestion.unpress {
-  transition: none;
-}
 
 /* The dock is part of the card: its bottom edge, rounded the same */
 #recipe-dock,
@@ -1961,7 +1800,6 @@ a.plan-row {
   margin: 0.25rem 0 0;
 }
 
-
 .recipe-jump {
   display: flex;
   justify-content: center;
@@ -1987,9 +1825,6 @@ a.plan-row {
   background: var(--surface);
   color: var(--text);
 }
-
-
-
 
 .dock-stepper {
   display: flex;
@@ -2033,8 +1868,6 @@ a.plan-row {
   color: var(--text);
   cursor: default;
 }
-
-
 
 /* Jumping leaves the heading clear of the top bar */
 #recipe-body > *,
@@ -2091,71 +1924,7 @@ a.plan-row {
   .brand-mark[data-state="syncing"] { animation: none; opacity: 0.6; }
 }
 
-/* The whole suggestion opens the recipe: the title's link is stretched over
-   the panel, and the buttons stay above it */
-.suggestion a.suggestion-title::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  border-radius: var(--radius-lg);
-}
-
-.suggestion-owners,
-.suggestion-actions {
-  position: relative;
-  z-index: 2;
-}
-
-/* One round arrow in each bottom corner of the panel, echoing the ensō:
-   counterclockwise goes back, clockwise brings another idea */
-/* The arrows own the bottom corners: each button reaches right into its
-   corner, so a tap near it never opens the recipe by mistake */
-.suggestion-actions {
-  justify-content: space-between;
-  margin: 0.5rem -1.4rem -1.25rem;
-}
-
-.idea-button,
-.idea-button:hover {
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 0;
-  background: transparent; /* the corner area itself stays invisible */
-}
-
-/* A switched-off arrow is invisible but still guards its corner */
-.idea-button:disabled {
-  opacity: 1;
-  cursor: default;
-}
-
-.idea-button:disabled .round-arrow {
-  visibility: hidden;
-}
-
-#suggestion-next {
-  margin-left: auto;
-}
-
-.round-arrow {
-  width: 2rem;
-  height: 2rem;
-  stroke-width: 1.5;
-}
-
-.round-arrow.mirrored {
-  transform: scaleX(-1);
-}
-
 /* Words stay under the stretched link, so tapping them opens the recipe too */
-.suggestion-head,
-.suggestion-label,
-.suggestion-title,
-.suggestion-reason {
-  position: static;
-  z-index: auto; /* the panel can be a flexbox, where z-index works even without a position */
-}
 
 /* ---------- Pressing things ---------- */
 
@@ -2187,16 +1956,7 @@ a.button:active,
   transform: scale(0.985);
 }
 
-.suggestion {
-  transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
-}
-
 /* Pressing the card itself, not one of its buttons */
-.suggestion:has(a.suggestion-title:active),
-.suggestion.pressed {
-  transform: scale(0.97);
-  box-shadow: inset 0 0 0 1px var(--glass-edge);
-}
 
 /* The recipe sheet rises from below, and sinks back when closed */
 @keyframes sheet-up {
@@ -2250,12 +2010,11 @@ body.shade-out .recipe-backdrop {
 
 @media (prefers-reduced-motion: reduce) {
   button,
-  a.primary,
-  a.button,
-  .tab,
-  .dock-button,
-  .recipe-card,
-  .suggestion {
+a.primary,
+a.button,
+.tab,
+.dock-button,
+.recipe-card {
     transition: none;
   }
 
@@ -2267,52 +2026,7 @@ body.shade-out .recipe-backdrop {
   }
 }
 
-/* Another idea turns the card over, like a playing card picked up by hand:
-   one edge lifts, the card rises towards you with a slight tilt and swings
-   over, then lands on its back with a little settle. The next recipe is on
-   its back. Next turns it one way, back the other. */
-#suggestion {
-  perspective: none;
-}
-
-@keyframes card-out-next {
-  0% { transform: perspective(900px); }
-  35% { transform: perspective(900px) translate3d(-2%, -3px, 30px) rotateY(-18deg) rotateZ(-1.5deg); }
-  100% { transform: perspective(900px) translate3d(-6%, -8px, 70px) rotateY(-90deg) rotateZ(-3deg); }
-}
-@keyframes card-in-next {
-  0% { transform: perspective(900px) translate3d(6%, -8px, 70px) rotateY(90deg) rotateZ(3deg); }
-  70% { transform: perspective(900px) translate3d(0, 1px, 0) rotateY(-4deg) rotateZ(0); }
-  100% { transform: perspective(900px); }
-}
-@keyframes card-out-back {
-  0% { transform: perspective(900px); }
-  35% { transform: perspective(900px) translate3d(2%, -3px, 30px) rotateY(18deg) rotateZ(1.5deg); }
-  100% { transform: perspective(900px) translate3d(6%, -8px, 70px) rotateY(90deg) rotateZ(3deg); }
-}
-@keyframes card-in-back {
-  0% { transform: perspective(900px) translate3d(-6%, -8px, 70px) rotateY(-90deg) rotateZ(-3deg); }
-  70% { transform: perspective(900px) translate3d(0, 1px, 0) rotateY(4deg) rotateZ(0); }
-  100% { transform: perspective(900px); }
-}
-
-.suggestion.flip-out-next { animation: card-out-next 0.2s cubic-bezier(0.4, 0, 0.9, 0.6) forwards; }
-.suggestion.flip-in-next { animation: card-in-next 0.3s cubic-bezier(0.2, 0.6, 0.35, 1); }
-.suggestion.flip-out-back { animation: card-out-back 0.2s cubic-bezier(0.4, 0, 0.9, 0.6) forwards; }
-.suggestion.flip-in-back { animation: card-in-back 0.3s cubic-bezier(0.2, 0.6, 0.35, 1); }
-
-.suggestion.flip-out-next,
-.suggestion.flip-in-next,
-.suggestion.flip-out-back,
-.suggestion.flip-in-back {
-  will-change: transform;
-}
-
 /* The turn replaces the soft fade */
-.suggestion[class*="flip-"] .suggestion-title,
-.suggestion[class*="flip-"] .suggestion-reason {
-  animation: none;
-}
 
 /* The app's own "Are you sure?" */
 .ask-text {
@@ -2338,16 +2052,6 @@ body.shade-out .recipe-backdrop {
 .settings-page label {
   display: block;
   margin: 0.5rem 0 0.25rem;
-}
-
-/* The whole suggestion card opens the recipe; an arrow that can't be used
-   is hidden, so a tap there opens the recipe too */
-.suggestion {
-  cursor: pointer;
-}
-
-.idea-button:disabled {
-  visibility: hidden;
 }
 
 /* Search results: pantry items first, then recipes, each with a quiet heading */
@@ -2652,7 +2356,6 @@ body.has-tabbar:has(#timer-strip:not([hidden])) .toast {
   opacity: 0.8;
 }
 
-
 /* Rows: an icon tile, a title with a line below, a count */
 .list-title {
   margin: 0.6rem 0 0;
@@ -2717,82 +2420,6 @@ body.has-tabbar:has(#timer-strip:not([hidden])) .toast {
 .row-count {
   color: var(--muted);
   font-size: 0.95rem;
-  font-weight: 500;
-}
-
-/* "Need an idea?": a dashed outline, not a panel */
-.suggest-open,
-.suggest-open:hover {
-  border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent);
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-
-.suggest-open .row-icon {
-  background: transparent;
-}
-
-/* The suggestion pops up like the other cards: floating at the bottom,
-   frosted, the handle on top, the page shaded behind it */
-#view-list .suggestion {
-  position: fixed;
-  z-index: 31;
-  right: var(--card-gap);
-  bottom: calc(env(safe-area-inset-bottom) + var(--card-gap));
-  left: var(--card-gap);
-  flex: none;
-  max-width: var(--content-w);
-  margin: 0 auto;
-  padding: 0.5rem 1.25rem 1rem;
-  border-radius: var(--radius-lg);
-  background: var(--sheet-glass);
-  -webkit-backdrop-filter: blur(28px) saturate(130%);
-  backdrop-filter: blur(28px) saturate(130%);
-  box-shadow: inset 0 1px 0 var(--lit-edge), 0 24px 60px -24px rgb(0 0 0 / 0.55);
-}
-
-#view-list .suggestion::before {
-  content: "";
-  display: block;
-  width: 2.5rem;
-  height: 0.25rem;
-  margin: 0 auto 0.6rem;
-  border-radius: 0.25rem;
-  background: var(--muted);
-  opacity: 0.5;
-}
-
-.suggestion.rising {
-  animation: sheet-up 0.32s cubic-bezier(0.2, 0.85, 0.3, 1.05) both;
-}
-
-body:has(#view-list:not([hidden]) .suggestion:not([hidden])) .recipe-backdrop {
-  display: block;
-  z-index: 30;
-}
-
-
-#view-list .suggestion::after,
-.suggestion::after {
-  display: none;
-}
-
-#view-list .suggestion-title {
-  margin-top: 0.25rem;
-  font-size: clamp(1.4rem, 6vw, 1.65rem);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-#view-list .suggestion-actions {
-  margin-top: 0.5rem;
-  padding-top: 0.25rem;
-}
-
-.suggestion-label {
-  font-family: var(--font-body);
   font-weight: 500;
 }
 
@@ -2903,6 +2530,10 @@ textarea {
 .ing-chips {
   margin: 0.4rem 0 0.2rem;
   cursor: default;
+}
+
+.ing-group + .ing-group {
+  margin-top: 0.6rem;
 }
 
 .ing-chips-label {

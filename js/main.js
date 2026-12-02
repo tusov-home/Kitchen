@@ -3,7 +3,6 @@ import { APP_VERSION } from "./version.js";
 import * as state from "./state.js";
 import * as sync from "./sync.js";
 import { parseRoute, trackHistory, go, goBack, stillClosing, getDepth, closeTo, closeToList } from "./ui/router.js";
-import { toggleSuggestionOwner, toggleSuggestionCard, setSuggestionOpen } from "./ui/suggestion.js";
 import { initList, renderList, focusSearch, toggleFilters, openFilters, setBrowse, getBrowse, getSearch, clearSearch } from "./ui/list.js";
 import { initRecipe, renderRecipe, canEditCurrent, swipeRecipe, showNextRecipe, addAndContinue, togglePlan } from "./ui/recipe.js";
 import { showToast } from "./ui/toast.js";
@@ -124,10 +123,6 @@ function onPantrySearch(text) {
 function searchKey() {
   if (current.screen === "browse" && getBrowse() === "pantry") {
     focusPantryAdd();
-  } else if (current.screen === "list" && current.id === "idea") {
-    // The suggestion covers the search bar: put it away first.
-    window.addEventListener("hashchange", () => setTimeout(focusSearch, 0), { once: true });
-    goBack("#/");
   } else {
     focusSearch();
   }
@@ -174,14 +169,6 @@ function route() {
     document.activeElement.blur();
   }
   // Show first, so the editor can put the cursor in the text box.
-  // Back onto #/idea from another page (not from a recipe opened from the
-  // card): the plain recipes page, so the pop-up doesn't surprise you.
-  if (current.screen === "list" && current.id === "idea" && cameFrom && cameFrom !== "list" && cameFrom !== "recipe") {
-    go("#/", true);
-    return;
-  }
-  // #/idea: the suggestion card is open; any other address puts it away.
-  setSuggestionOpen(current.screen === "list" && current.id === "idea");
   showView(current.screen);
 
   if (current.screen === "recipe") {
@@ -354,19 +341,13 @@ document.getElementById("add-recipe").addEventListener("click", function () {
   go("#/new");
 });
 
-initList(onSearch, { open: () => go("#/idea"), close: () => goBack("#/") });
+initList(onSearch);
 initTimers();
 initHaptics();
 initAsk();
 initRecipe();
-// A tap on the shade closes what lies on top: a sheet, or the suggestion.
-document.getElementById("recipe-backdrop").addEventListener("click", function () {
-  if (current.screen === "list" && current.id === "idea") {
-    goBack("#/");
-  } else {
-    closeRecipeSheet();
-  }
-});
+// A tap on the shade closes the sheet on top.
+document.getElementById("recipe-backdrop").addEventListener("click", closeRecipeSheet);
 onRecipeSwipe(swipeRecipe);
 initPlan();
 initRecipeJump();
@@ -388,9 +369,6 @@ initShortcuts(
     toggleSauces: () => toggleKind("sauce"),
     toggleFilters: filterKey,
     dismissAlarms: dismissAlarms,
-    toggleSuggestion: toggleSuggestionCard,
-    suggestT: () => toggleSuggestionOwner("T"),
-    suggestK: () => toggleSuggestionOwner("K"),
     editRecipe: function () {
       if (canEditCurrent()) {
         go("#/r/" + encodeURIComponent(current.id) + "/edit");
@@ -411,8 +389,8 @@ initShortcuts(
         cancelEditor();
       } else if (isSheet(current.screen)) {
         closeRecipeSheet();
-      } else if (current.screen !== "list" || current.id === "idea") {
-        goBack("#/"); // also puts the suggestion card away
+      } else if (current.screen !== "list") {
+        goBack("#/");
       }
     },
     openShopping: () => goToTab("shopping"),

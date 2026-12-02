@@ -1,4 +1,4 @@
-// The recipes page: today's suggestion and the rows Cooking plan, Meals and
+// The recipes page: the rows Cooking plan, Meals and
 // Sauces & condiments, with search and + in the bottom bar. Meals, sauces
 // and search results open in one sheet on top (#view-browse), which holds
 // the list and its filters. The pantry's search bar opens the same results
@@ -9,7 +9,6 @@ import { searchPantry } from "../lib/pantry.js";
 import { itemRow, getPantrySearch } from "./pantry.js";
 import * as storage from "../storage.js";
 import { visibleRecipes, allTags, allOwners, kindOf } from "../lib/recipes.js";
-import { renderSuggestion, initSuggestion } from "./suggestion.js";
 import { setQueue } from "./recipeQueue.js";
 import { renderPlanRow } from "./plan.js";
 
@@ -218,7 +217,6 @@ export function renderList() {
   mealsHead.hidden = all.length === 0;
   saucesHead.hidden = all.length === 0;
   renderPlanRow(false);
-  renderSuggestion(meals, true);
 }
 
 // The address decides what the sheet shows: "meal", "sauce", "search" or "pantry".
@@ -265,9 +263,7 @@ export function focusSearch() {
 }
 
 // onSearch: called on every change of the search text, after the redraw.
-// suggestionControls: { open, close } for the suggestion card.
-export function initList(onSearch, suggestionControls) {
-  initSuggestion(suggestionControls);
+export function initList(onSearch) {
   searchInput.addEventListener("input", function () {
     renderList();
     onSearch(searchInput.value.trim());

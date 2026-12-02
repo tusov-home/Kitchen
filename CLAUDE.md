@@ -108,12 +108,10 @@ above. If a look-only change turns out bigger than expected, say so.
   terracotta). The small brushed ensō stays as the app mark (sync status).
 - Recipes page: only the day ("Thursday evening") at the top; everything
   tappable sits at the bottom, in thumb reach (`.greeting` pushes it down).
-- Recipes page order: "Need an idea?" row (opens today's suggestion as a
-  pop-up card at the bottom, `#/idea`, shade behind, handle on top; closes
-  like a sheet: pull down, tap the shade, Back, Esc; no ×; starts put away;
-  coming back from another page lands on plain `#/`) → "Cooking plan" row (only with
-  planned meals) → "Meals" and "Sauces & condiments" rows, at the
-  bottom; search and + in the bottom bar (`#list-dock`).
+- Recipes page order: "Cooking plan" row (only with planned meals) →
+  "Meals" and "Sauces & condiments" rows, at the bottom; search and + in
+  the bottom bar (`#list-dock`). The daily suggestion was removed
+  2026-12-02 a (not used); `#/idea` now just shows the recipes page.
 - Everything opens the same way, as a sheet on top of the recipes page:
   Meals, Sauces and search results (one sheet, `#view-browse`, addresses
   `#/meals`, `#/sauces`, `#/search`, Filter at its top; search also lists
@@ -126,8 +124,6 @@ above. If a look-only change turns out bigger than expected, say so.
   sheets and bottom bars alike. Type-in fields in bottom bars use the
   shopping style (`.shop-add`: plain input + `.button`).
 - Pages, swipeable in this order: Recipes, Shopping, Pantry, Settings (all icons in the top bar).
-- The suggestion card (only when asked for): tapping anywhere opens the dish; an unusable arrow is
-  hidden. After the plan is shopped for, it steps through planned meals.
 - Main actions live in a bar at the bottom of every page (`.page-dock`).
   Keep the `interactive-widget=resizes-content` viewport setting: it lifts
   the bars above the phone keyboard.
@@ -140,6 +136,9 @@ above. If a look-only change turns out bigger than expected, say so.
   While dragging, a pill (`#swipe-hint`) says what letting go does
   ("Keep pulling…" until past `COMMIT_PX`, then "Let go…" in green).
   Servings are set in the plan; a planned recipe shows the planned amounts.
+  Tapping an ingredient line opens Have / Low / Out chips for the pantry
+  (`js/ui/recipePantry.js`, matching in `ingredientTargets` in
+  `js/lib/pantry.js`; "salt and pepper" gets a row each).
   The screen stays on while a recipe is open or a timer runs
   (`js/ui/screenAwake.js`). Times in the text ("20 min") start timers:
   chips above the bottom bar on every page, per phone (`kitchen.timers.v1`,

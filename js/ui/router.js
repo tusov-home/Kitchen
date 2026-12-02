@@ -1,6 +1,6 @@
 // Which screen is shown is decided by the address after "#":
 //   #/            recipes page
-//   #/idea        recipes page with today's suggestion card open
+//   #/idea        (old) the recipes page
 //   #/meals       meals, in a sheet on top (also #/sauces, #/search)
 //   #/pantry/search search results from the pantry's bar, on the pantry
 //   #/plan        the cooking plan, in a sheet on top
@@ -28,7 +28,7 @@ export function parseRoute(hash) {
     return { screen: "browse", id: browse };
   }
   if (path === "/idea") {
-    return { screen: "list", id: "idea" };
+    return { screen: "list", id: null }; // the old suggestion card's address
   }
   if (path === "/new") {
     return { screen: "edit", id: null };

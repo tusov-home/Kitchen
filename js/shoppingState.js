@@ -3,7 +3,7 @@
 // the Sheet's "shopping" tab.
 import * as storage from "./storage.js";
 import { newId } from "./lib/recipes.js";
-import { addRecipeItems, manualItem, mergeLists, currentList, normaliseList, nameKey, undoAdded } from "./lib/shopping.js";
+import { addRecipeItems, manualItem, mergeLists, currentList, normaliseList, nameKey, undoAdded, hasItemsLeft } from "./lib/shopping.js";
 import { findInPantry } from "./lib/pantry.js";
 import { pantry, setStatus } from "./pantryState.js";
 
@@ -92,6 +92,11 @@ export function undoAdd(before) {
 }
 
 // Is this recipe already on the current list?
+// Is anything on the current list still to buy?
+export function itemsLeft() {
+  return hasItemsLeft(getCurrent());
+}
+
 export function hasRecipe(id) {
   const list = getCurrent();
   return Boolean(list && list.recipes[id] && !list.recipes[id].removed);

@@ -185,29 +185,8 @@ def test_phone(p, sheet):
     expect(page.locator("#cart-count")).to_have_text("3")
     expect(page.locator("#plan-shop-section")).to_be_hidden()
     expect(page.locator("#plan-finish")).to_be_visible()
-    # Shopped for: the card on the recipes page shows the planned meal
     close_recipe(page)
-    open_suggestion(page)
-    expect(page.locator("#suggestion-label")).to_have_text("From the cooking plan: 1 of 1")
-    expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
-    expect(page.locator("#suggestion-reason")).to_have_text("4 servings")
-    page.screenshot(path=SHOTS / "phone-plan-card.png")
-    # The card closes like a sheet: pull it down...
-    page.wait_for_timeout(400)
-    box = page.locator("#suggestion").bounding_box()
-    swipe_down(page, box["y"] + 30, box["y"] + 230, x=box["x"] + box["width"] / 2)
-    expect(page.locator("#suggestion")).to_be_hidden()
-    expect(page.locator("#view-recipe")).to_be_hidden()  # it didn't open the dish
-    # ... tap the shade beside it ...
-    open_suggestion(page)
-    page.tap("#recipe-backdrop", position={"x": 200, "y": 150})
-    expect(page.locator("#suggestion")).to_be_hidden()
-    # ... or phone Back
-    open_suggestion(page)
-    expect(page).to_have_url(re.compile("#/idea$"))
-    page.go_back()
-    expect(page.locator("#suggestion")).to_be_hidden()
-    expect(page.locator("#suggest-open")).to_be_visible()
+    expect(page.locator("#suggest-open")).to_have_count(0)  # the suggestion is gone
     page.click("#plan-row")
     expect(page.locator("#view-plan")).to_be_visible()
     # Review: cooked goes into the notes; no stars any more
@@ -225,8 +204,6 @@ def test_phone(p, sheet):
     page.click("#ask-dialog button[value=ok]")
     expect(page.locator("#plan-empty")).to_be_visible()
     close_recipe(page)
-    open_suggestion(page)
-    expect(page.locator("#suggestion-label")).to_contain_text("Suggestion for")  # daily ideas again
     # Clear the shopping list again, for the laptop's turn
     page.goto(BASE + "#/shopping")
     page.click("#shop-delete")
@@ -401,26 +378,8 @@ def test_laptop_second_device(p, sheet):
     expect(page.locator("#view-recipe")).to_be_hidden()
     expect(page.locator(".recipe-card")).to_have_count(3)
 
-    # The suggestion waits behind "Need an idea?"; I or the button opens it
-    suggestion = page.locator("#suggestion")
-    expect(suggestion).to_be_hidden()
-    expect(page.locator("#suggest-open")).to_be_visible()
-    page.keyboard.press("i")
-    expect(suggestion).to_be_visible()
-    page.keyboard.press("i")
-    expect(suggestion).to_be_hidden()
-    page.keyboard.press("i")
-    expect(suggestion).to_be_visible()
-    page.keyboard.press("Escape")  # Esc closes it, like a sheet
-    expect(suggestion).to_be_hidden()
-    expect(page.locator("#view-list")).to_be_visible()
-    open_suggestion(page)
-    expect(page.locator("#suggestion-label")).to_contain_text("Suggestion for")
-    first = page.locator("#suggestion-link").inner_text()
-    page.click("#suggestion-next")
-    expect(page.locator("#suggestion-link")).not_to_have_text(first)
     # Search: results open in a sheet on top, while typing goes on below
-    page.keyboard.press("/")  # puts the open suggestion away first
+    page.keyboard.press("/")
     expect(page.locator("#search")).to_be_focused()
     page.keyboard.type("shak")
     expect(page.locator("#view-browse")).to_be_visible()
@@ -439,16 +398,6 @@ def test_laptop_second_device(p, sheet):
     page.keyboard.press("Escape")
     expect(page.locator("#view-browse")).to_be_hidden()
     expect(page.locator("#search")).to_have_value("")
-    expect(suggestion).to_be_hidden()  # closing a sheet puts the card away too
-    open_suggestion(page)
-    # Open the suggested recipe
-    picked = page.locator("#suggestion-link").inner_text()
-    page.click("#suggestion")
-    expect(page.locator("#view-recipe")).to_be_visible()  # wait for the page itself
-    expect(page.locator("#recipe-title")).to_have_text(picked)
-    page.keyboard.press("Escape")
-    expect(page.locator("#view-list")).to_be_visible()
-    expect(page.locator("#view-recipe")).to_be_hidden()
 
     # Filters are folded away until asked for (F or the Filter button);
     # F on the recipes page opens the meals with their filters
@@ -484,10 +433,6 @@ def test_laptop_second_device(p, sheet):
     panel = page.locator("#view-browse")
     expect(panel).to_be_hidden()
     expect(page.locator("#add-recipe")).to_be_visible()
-    open_suggestion(page)
-    expect(page.locator("#add-recipe")).to_be_hidden()  # the pop-up card covers the bar
-    page.keyboard.press("Escape")
-    expect(page.locator("#add-recipe")).to_be_visible()  # closed (Back has finished)
     # A opens the meals and closes them again; S switches to sauces
     page.keyboard.press("a")
     expect(panel).to_be_visible()
@@ -505,34 +450,6 @@ def test_laptop_second_device(p, sheet):
     gap = page.evaluate("document.getElementById('list-dock').getBoundingClientRect().top - document.getElementById('sauces-toggle').getBoundingClientRect().bottom")
     assert gap > 0, gap
     assert page.evaluate("document.documentElement.scrollHeight <= window.innerHeight")
-    # Suggestion initials: starts with this phone's owner (Tõnis)
-    open_suggestion(page)
-    t_button = page.locator("#suggestion-owners button:has-text('T')")
-    k_button = page.locator("#suggestion-owners button:has-text('K')")
-    expect(page.locator("#suggestion-owners button")).to_have_text(["T", "K"])
-    expect(t_button).to_have_attribute("aria-pressed", "true")
-    expect(k_button).to_have_attribute("aria-pressed", "false")
-    assert page.locator("#suggestion-link").inner_text() in ["Beef Shakshuka", "Spicy Miso Aubergine"]
-    t_button.click()  # the last one stays on
-    expect(t_button).to_have_attribute("aria-pressed", "true")
-    # Both on: the dish on screen stays, it still counts
-    shown = page.locator("#suggestion-link").inner_text()
-    k_button.click()
-    expect(k_button).to_have_attribute("aria-pressed", "true")
-    expect(page.locator("#suggestion-link")).to_have_text(shown)
-    page.screenshot(path=SHOTS / "laptop-7-initials.png")
-    # Only K: Kadi has one recipe, so it shows at once and no "Another idea"
-    page.keyboard.press("t")
-    expect(t_button).to_have_attribute("aria-pressed", "false")
-    expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
-    expect(page.locator("#suggestion-next")).to_be_disabled()
-    page.reload()  # the choice is remembered on this device
-    open_suggestion(page)
-    expect(k_button).to_have_attribute("aria-pressed", "true")
-    expect(t_button).to_have_attribute("aria-pressed", "false")
-    page.keyboard.press("t")
-    page.keyboard.press("k")
-    expect(page.locator("#suggestion-next")).to_be_enabled()
     # F from the recipes page opens the list with its filters
     page.keyboard.press("f")
     expect(panel).to_be_visible()
@@ -679,14 +596,6 @@ def close_recipe(page):
         page.locator("#recipe-backdrop").click(position={"x": 5, "y": 3})
         page.wait_for_function("h => location.hash !== h", arg=before)
     expect(page.locator(SHEETS)).to_have_count(0)
-
-
-def open_suggestion(page):
-    """The suggestion card only shows after "Need an idea?"."""
-    expect(page.locator("#view-list")).to_be_visible()
-    if page.locator("#suggest-open").is_visible():
-        page.click("#suggest-open")
-    expect(page.locator("#suggestion")).to_be_visible()
 
 
 def show_meals(page):
@@ -1032,8 +941,8 @@ def test_add_from_recipe(p):
     swipe(page, 60, 300)
     expect(page.locator("#view-list")).to_be_visible()
     expect(page.locator("#view-recipe")).to_be_hidden()
-    open_suggestion(page)
-    page.click("#suggestion")
+    show_meals(page)
+    page.locator(".recipe-card").first.click()
     expect(page.locator("#view-recipe")).to_be_visible()
     # Swiping right puts it in the plan; servings are set there; the plan shops for it
     page.keyboard.press("ArrowLeft")
@@ -1055,6 +964,10 @@ def test_add_from_recipe(p):
     # Everything bought and cleared: the "For:" line goes too
     for _ in range(page.locator("#shop-sections .shop-check").count()):
         page.locator("#shop-sections .shop-check").first.click()
+    # All ticked: the recipes are done, so the "For:" line goes, and the
+    # next shopping from the plan starts a fresh list
+    expect(page.locator("#shop-recipes")).to_be_hidden()
+    assert page.evaluate("import('./js/shoppingState.js').then((m) => m.itemsLeft())") is False
     page.click("#shop-remove-ticked")
     expect(page.locator("#shop-empty")).to_be_visible()
     expect(page.locator("#shop-recipes")).to_be_hidden()
@@ -1084,7 +997,9 @@ def test_pantry_while_cooking(p):
         "if (!localStorage.getItem('kitchen.settings.v1')) {"
         " localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi'}));"
         " localStorage.setItem('kitchen.pantry.v1', JSON.stringify(["
-        "  {id: 'p1', title: 'Olive oil', section: 'Oils, vinegars & sauces', status: 'have', updatedAt: 1}]));"
+        "  {id: 'p1', title: 'Olive oil', section: 'Oils, vinegars & sauces', status: 'have', updatedAt: 1},"
+        "  {id: 'p2', title: 'Salt', section: 'Spices & oils', status: 'have', updatedAt: 1},"
+        "  {id: 'p3', title: 'Black pepper', section: 'Spices & oils', status: 'have', updatedAt: 1}]));"
         "}")
     page = ctx.new_page()
     errors = []
@@ -1130,6 +1045,21 @@ def test_pantry_while_cooking(p):
     lines.filter(has_text="Salt").click()
     expect(page.locator("#recipe-body .ing-chips")).to_have_count(1)
     lines.filter(has_text="Salt").click(position={"x": 30, "y": 8})
+    expect(page.locator("#recipe-body .ing-chips")).to_have_count(0)
+
+    # "Salt and black pepper": a row of chips for each; the chips stay open
+    salt = lines.filter(has_text="Salt")
+    salt.click()
+    expect(salt.locator(".ing-chips-label")).to_have_text(["Salt", "Black pepper"])
+    page.screenshot(path=SHOTS / "phone-recipe-pantry-two.png")
+    salt.locator(".ing-chip[aria-label='Salt: Low']").click()
+    expect(salt.locator(".ing-status")).to_have_text(["Salt: Low"])
+    expect(salt.locator(".ing-group")).to_have_count(2)
+    expect(salt.locator(".ing-chip[aria-label='Salt: Low']")).to_have_class(re.compile("selected"))
+    expect(salt.locator(".ing-chip[aria-label='Black pepper: Have']")).to_have_class(re.compile("selected"))
+    pepper = page.evaluate("JSON.parse(localStorage.getItem('kitchen.pantry.v1')).find(i => i.id === 'p3').status")
+    assert pepper == "have", pepper
+    salt.click(position={"x": 30, "y": 8})
     expect(page.locator("#recipe-body .ing-chips")).to_have_count(0)
 
     # Timers in the method still work
@@ -1204,13 +1134,7 @@ def test_meals_and_sauces(p):
     expect(page.locator("#view-browse")).to_be_hidden()
     expect(page.locator("#recipe-count")).to_have_text("1")
     expect(page.locator("#sauce-count")).to_have_text("1")
-    # The suggestion only picks meals
-    open_suggestion(page)
-    expect(page.locator("#suggestion-link")).to_have_text("Miso Aubergine with Soba")
-    expect(page.locator("#suggestion-next")).to_be_disabled()
     assert not page.evaluate("document.documentElement.scrollHeight > window.innerHeight")
-    page.go_back()  # put the suggestion away
-    expect(page.locator("#suggestion")).to_be_hidden()
     # Search finds both, with a label on the sauce
     page.fill("#search", "i")
     expect(page.locator(".recipe-card")).to_have_count(2)
@@ -1477,45 +1401,10 @@ def test_recipe_swipe(p):
     expect(page.locator("#view-browse")).to_be_visible()
     expect(page.locator("#view-recipe")).to_be_hidden()
     expect(page.locator("#toast")).to_contain_text("That was the last recipe")
-    # From the suggestion, it goes on through the other ideas
     close_recipe(page)
-    page.reload()
-    open_suggestion(page)
-    shown = page.locator("#suggestion-link").inner_text()
-    # Undo goes back to the previous idea, and is gone at the first one
-    expect(page.locator("#suggestion-previous")).to_be_disabled()
-    page.click("#suggestion-next")
-    expect(page.locator("#suggestion-link")).not_to_have_text(shown)
-    page.click("#suggestion-previous")
-    expect(page.locator("#suggestion-link")).to_have_text(shown)
-    expect(page.locator("#suggestion-previous")).to_be_disabled()
-    page.wait_for_timeout(500)  # the soft fade finishes
-    # Anywhere on the panel opens it, but "Another idea" is still its own button
-    for part in ("#suggestion-label", "#suggestion-reason"):
-        assert page.evaluate(f"""(() => {{
-            const r = document.querySelector('{part}').getBoundingClientRect();
-            return document.elementFromPoint(r.x + 5, r.y + r.height / 2).id;
-        }})()""") == "suggestion-link", part
-    assert page.evaluate("""(() => {
-        const r = document.getElementById('suggestion-next').getBoundingClientRect();
-        return document.elementFromPoint(r.x + 5, r.y + r.height / 2).id;
-    })()""") == "suggestion-next"
-    # The switched-off back arrow is hidden; a tap there, or between the
-    # arrows, opens the recipe like the rest of the card
-    expect(page.locator("#suggestion-previous")).to_be_hidden()
-    box = page.locator("#suggestion").bounding_box()
-    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] - 20)  # between
-    expect(title).to_have_text(shown)
-    close_recipe(page)
-    open_suggestion(page)  # closing the recipe put the card away
-    page.wait_for_timeout(500)
-    box = page.locator("#suggestion").bounding_box()
-    page.mouse.click(box["x"] + 24, box["y"] + box["height"] - 20)  # where "back" would be
+    show_meals(page)
+    page.locator(".recipe-card").first.click()
     expect(page.locator("#view-recipe")).to_be_visible()
-    expect(title).to_have_text(shown)
-    page.wait_for_timeout(400)
-    swipe(page, 330, 120)
-    expect(title).not_to_have_text(shown)
     # The keyboard does the same
     page.wait_for_timeout(400)
     before = title.inner_text()

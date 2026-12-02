@@ -257,6 +257,26 @@ export function groupBySection(items) {
   return groups;
 }
 
+// Recipes on a list that still have something left to buy: the "For:"
+// line. Recipes whose things are all ticked off are done, so they drop out.
+export function recipesLeft(list) {
+  if (!list) {
+    return [];
+  }
+  const left = new Set();
+  for (const item of Object.values(list.items || {})) {
+    if (!item.removed && !item.checked) {
+      (item.sources || []).forEach((title) => left.add(title));
+    }
+  }
+  return Object.values(list.recipes || {}).filter((recipe) => !recipe.removed && left.has(recipe.title));
+}
+
+// Anything on the list not ticked off yet?
+export function hasItemsLeft(list) {
+  return Boolean(list) && Object.values(list.items || {}).some((item) => !item.removed && !item.checked);
+}
+
 export function progress(items) {
   const visible = Object.values(items || {}).filter((item) => !item.removed);
   return { done: visible.filter((item) => item.checked).length, total: visible.length };

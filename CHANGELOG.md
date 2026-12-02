@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-02 a
+- The suggestion ("Need an idea?") is gone, with its shortcuts I, T and K. The recipes page starts with the plan, Meals and Sauces.
+- Shopping list: the "For:" line only names recipes that still have something left to buy. Once everything is ticked, the next shopping from the plan starts a fresh list instead of adding to the old one.
+- Pantry while cooking: a line like "Salt and black pepper" or "butter or oil" gets a row of chips for each, so you can mark just the salt as low.
+
 ## 2026-11-28 a
 - Pantry while cooking: in a recipe, tap an ingredient to get Have / Low / Out for it; one more tap sets it. Lines that are low or out show a small label. Something not in the pantry yet is added with the status you pick. Restock works as before.
 

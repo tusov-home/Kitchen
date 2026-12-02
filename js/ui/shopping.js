@@ -1,7 +1,7 @@
 // The shopping list screen: items by shop section, tick off as you shop.
 import * as shopping from "../shoppingState.js";
 import { ask } from "./ask.js";
-import { groupBySection, itemLabel, progress } from "../lib/shopping.js";
+import { groupBySection, itemLabel, progress, recipesLeft } from "../lib/shopping.js";
 import { showToast } from "./toast.js";
 
 const recipesLine = document.getElementById("shop-recipes");
@@ -73,7 +73,8 @@ export function renderShopping() {
   const p = list ? progress(list.items) : { done: 0, total: 0 };
 
   // Which recipes it's for: "For: Ragu (2) · Menemen (2)"
-  const recipes = list ? Object.values(list.recipes).filter((recipe) => !recipe.removed) : [];
+  // Only recipes with something left to buy; finished ones drop out.
+  const recipes = recipesLeft(list);
   recipesLine.textContent = recipes.length
     ? "For: " + recipes.map((r) => r.title + (r.servings ? " (" + r.servings + ")" : "")).join(" · ")
     : "";

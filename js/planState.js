@@ -56,10 +56,15 @@ export function shopAll() {
     return 0;
   }
   const factors = new Map(waiting.map((meal) => [meal.id, meal.factor]));
-  // Already on the list (say, added by hand): not added twice.
-  const fresh = waiting.filter((meal) => !shopping.hasRecipe(meal.id)).map((meal) => meal.recipe);
+  // Everything on the old list is ticked off: start a fresh list, so old
+  // shopping trips don't pile up. Otherwise add to it, and what's already
+  // on it (say, added by hand) isn't added twice.
+  const mode = shopping.itemsLeft() ? "add" : "new";
+  const fresh = waiting
+    .filter((meal) => mode === "new" || !shopping.hasRecipe(meal.id))
+    .map((meal) => meal.recipe);
   if (fresh.length) {
-    shopping.addRecipes(fresh, "add", (recipe) => factors.get(recipe.id));
+    shopping.addRecipes(fresh, mode, (recipe) => factors.get(recipe.id));
   }
   const current = plan();
   const now = Date.now();

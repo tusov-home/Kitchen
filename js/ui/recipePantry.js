@@ -1,15 +1,16 @@
 // Pantry while cooking: tap an ingredient in an open recipe to see its
 // Have / Low / Out chips, tap one to set it. An ingredient that isn't in
-// the pantry yet is added with the status you pick.
+// the pantry yet is added with the status you pick. A line like "Salt and
+// black pepper" gets one row of chips for each.
 import { pantry, markIngredient } from "../pantryState.js";
-import { matchPantryItem, ingredientName, STATUSES, STATUS_LABELS } from "../lib/pantry.js";
+import { ingredientTargets, STATUSES, STATUS_LABELS } from "../lib/pantry.js";
 import { showToast } from "./toast.js";
 
 let body = null;
 
-// The pantry item for one ingredient line, or null.
-function itemFor(line) {
-  return matchPantryItem(pantry.getAll(), line.dataset.ing);
+// What one ingredient line stands for in the pantry: [{ name, item }].
+function targetsFor(line) {
+  return ingredientTargets(pantry.getAll(), line.dataset.ing);
 }
 
 function closeChips() {
@@ -22,20 +23,14 @@ function closeChips() {
   }
 }
 
-function openChips(line) {
-  closeChips();
-  const item = itemFor(line);
-  const name = item ? item.title : ingredientName(line.dataset.ing);
-  if (!name) {
-    return;
-  }
-
-  const box = document.createElement("div");
-  box.className = "ing-chips";
+// One row: the name, then Have / Low / Out.
+function chipGroup(target, index) {
+  const group = document.createElement("div");
+  group.className = "ing-group";
   const label = document.createElement("span");
   label.className = "ing-chips-label";
-  label.textContent = item ? name : name + " · not in the pantry yet";
-  box.appendChild(label);
+  label.textContent = target.item ? target.name : target.name + " · not in the pantry yet";
+  group.appendChild(label);
 
   const chips = document.createElement("div");
   chips.className = "ing-chip-row";
@@ -44,29 +39,53 @@ function openChips(line) {
     chip.type = "button";
     chip.className = "ing-chip chip-" + status;
     chip.dataset.status = status;
+    chip.dataset.target = String(index);
     chip.textContent = STATUS_LABELS[status];
-    const current = item && item.status === status;
-    chip.classList.toggle("selected", Boolean(current));
+    chip.setAttribute("aria-label", target.name + ": " + STATUS_LABELS[status]);
+    const current = Boolean(target.item) && target.item.status === status;
+    chip.classList.toggle("selected", current);
     chip.setAttribute("aria-pressed", current ? "true" : "false");
     chips.appendChild(chip);
   }
-  box.appendChild(chips);
+  group.appendChild(chips);
+  return group;
+}
 
+function openChips(line) {
+  closeChips();
+  const targets = targetsFor(line);
+  if (!targets.length) {
+    return;
+  }
+  const box = document.createElement("div");
+  box.className = "ing-chips";
+  targets.forEach((target, index) => box.appendChild(chipGroup(target, index)));
   line.appendChild(box);
   line.setAttribute("aria-expanded", "true");
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-function choose(line, status) {
-  const item = itemFor(line);
-  const name = item ? item.title : ingredientName(line.dataset.ing);
-  if (item && item.status === status) {
-    closeChips();
+function choose(line, index, status) {
+  const targets = targetsFor(line);
+  const target = targets[index];
+  if (!target) {
     return;
   }
-  // Changing the pantry redraws the lines (main.js), which closes the chips.
-  markIngredient(item ? item.id : null, name, status);
-  showToast(item ? name + ": " + STATUS_LABELS[status] : name + " added to the pantry as " + STATUS_LABELS[status]);
+  if (target.item && target.item.status === status) {
+    if (targets.length === 1) {
+      closeChips();
+    }
+    return;
+  }
+  // With several rows, the chips stay open for the next one.
+  const keepOpen = targets.length > 1;
+  markIngredient(target.item ? target.item.id : null, target.name, status);
+  if (keepOpen) {
+    openChips(line); // the pantry change redrew the labels and closed them
+  }
+  showToast(target.item
+    ? target.name + ": " + STATUS_LABELS[status]
+    : target.name + " added to the pantry as " + STATUS_LABELS[status]);
 }
 
 // After the recipe is drawn, and whenever the pantry changes: a small
@@ -82,12 +101,15 @@ export function decorateIngredients() {
     line.tabIndex = 0;
     line.setAttribute("role", "button");
     line.setAttribute("aria-expanded", "false");
-    const item = matchPantryItem(items, line.dataset.ing);
-    if (item && item.status !== "have") {
-      const status = document.createElement("span");
-      status.className = "ing-status status-" + item.status;
-      status.textContent = STATUS_LABELS[item.status];
-      line.appendChild(status);
+    const targets = ingredientTargets(items, line.dataset.ing);
+    for (const target of targets) {
+      if (target.item && target.item.status !== "have") {
+        const status = document.createElement("span");
+        status.className = "ing-status status-" + target.item.status;
+        // "Salt: Low" when the line stands for more than one thing.
+        status.textContent = (targets.length > 1 ? target.name + ": " : "") + STATUS_LABELS[target.item.status];
+        line.appendChild(status);
+      }
     }
   }
   if (lines.length) {
@@ -109,7 +131,7 @@ export function initRecipePantry(recipeBody) {
     const chip = event.target.closest(".ing-chip");
     const line = event.target.closest("li.ing");
     if (chip && line) {
-      choose(line, chip.dataset.status);
+      choose(line, Number(chip.dataset.target), chip.dataset.status);
     } else if (event.target.closest(".ing-chips")) {
       return; // a tap beside the chips
     } else if (line && line.getAttribute("aria-expanded") === "true") {

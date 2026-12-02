@@ -126,7 +126,7 @@ function reviewRow(meal, meals) {
   box.setAttribute("aria-label", "Cooked " + meal.recipe.title);
   box.addEventListener("change", function () {
     plan.setCooked(meal.id, box.checked);
-    // Your own recipe remembers when it was cooked, for the suggestions.
+    // Your own recipe remembers when it was cooked.
     if (box.checked && canEdit(meal.recipe, getMyName())) {
       state.addNote(meal.id, cookedNote(new Date()));
     }

@@ -143,7 +143,7 @@ test("searchPantry: anywhere in the name, starts first, ignores case and accents
 });
 
 // ---------- Pantry while cooking ----------
-import { ingredientName, matchPantryItem } from "../js/lib/pantry.js";
+import { ingredientName, ingredientTargets } from "../js/lib/pantry.js";
 
 test("ingredient lines become pantry names", () => {
   assert.equal(ingredientName("2 tbsp olive oil"), "Olive oil");
@@ -162,10 +162,28 @@ test("ingredient lines find their pantry item, whatever its status", () => {
     { id: "4", title: "Black pepper", status: "out" },
     { id: "5", title: "Rice", status: "have" },
   ];
-  assert.equal(matchPantryItem(items, "2 tbsp olive oil").id, "1");
-  assert.equal(matchPantryItem(items, "1 tbsp ground cumin").id, "2");
-  assert.equal(matchPantryItem(items, "Salt and black pepper").id, "4");
-  assert.equal(matchPantryItem(items, "Cooked rice, to serve").id, "5");
-  assert.equal(matchPantryItem(items, "2 medium sweet potatoes"), null);
-  assert.equal(matchPantryItem(items, ""), null);
+  const first = (line) => ingredientTargets(items, line)[0].item;
+  assert.equal(first("2 tbsp olive oil").id, "1");
+  assert.equal(first("1 tbsp ground cumin").id, "2");
+  assert.equal(first("Cooked rice, to serve").id, "5");
+  assert.equal(first("2 medium sweet potatoes"), null);
+});
+
+
+test("one ingredient line can stand for several pantry items", () => {
+  const items = [
+    { id: "s", title: "Salt", status: "have" },
+    { id: "p", title: "Black pepper", status: "low" },
+    { id: "b", title: "Butter", status: "have" },
+    { id: "o", title: "Olive oil", status: "have" },
+  ];
+  const names = (line) => ingredientTargets(items, line).map((t) => (t.item ? t.item.id : t.name));
+  assert.deepEqual(names("Salt and black pepper"), ["s", "p"]);
+  assert.deepEqual(names("salt & pepper, to taste"), ["s", "p"]); // "pepper" finds Black pepper
+  assert.deepEqual(names("1 tbsp butter or oil"), ["b", "o"]);
+  assert.deepEqual(names("Salt and chilli flakes"), ["s", "Chilli flakes"]); // not in the pantry yet
+  assert.deepEqual(names("2 tbsp sweet and sour sauce"), ["Sweet and sour sauce"]); // no part in the pantry
+  assert.deepEqual(names("2 tbsp olive oil"), ["o"]);
+  assert.deepEqual(names("2 sweet potatoes"), ["Sweet potatoes"]);
+  assert.deepEqual(ingredientTargets(items, ""), []);
 });

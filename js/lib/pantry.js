@@ -222,14 +222,11 @@ export function ingredientName(line) {
   return name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
 }
 
-// The pantry item an ingredient line uses, whatever its status, or null.
-// When several fit ("Salt" and "Black pepper" for "salt and black
-// pepper"), the one with the longest name wins.
-export function matchPantryItem(items, line) {
-  const name = ingredientName(line);
-  if (!name) {
-    return null;
-  }
+// The best pantry item for a name. Strict: all words of the pantry name
+// are in it ("Olive oil" for "olive oil"; the longest such name wins).
+// loose (for one part of "salt and pepper"): also the other way round,
+// "pepper" finds "Black pepper" (the shortest such name wins).
+function bestFor(items, name, loose) {
   let best = null;
   let bestWords = 0;
   for (const item of items) {
@@ -239,5 +236,40 @@ export function matchPantryItem(items, line) {
       bestWords = words;
     }
   }
+  if (best || !loose) {
+    return best;
+  }
+  for (const item of items) {
+    const words = nameKey(item.title).split(" ").filter(Boolean).length;
+    if ((!best || words < bestWords) && pantryCovers(name, item.title)) {
+      best = item;
+      bestWords = words;
+    }
+  }
   return best;
+}
+
+// What an ingredient line stands for in the pantry: usually one thing,
+// but "Salt and black pepper" or "butter or oil" are two, each with its
+// own status. Split only when at least one part is in the pantry, so
+// "sweet and sour sauce" stays one. Returns [{ name, item }], item null
+// when it isn't in the pantry yet.
+export function ingredientTargets(items, line) {
+  const whole = ingredientName(line);
+  if (!whole) {
+    return [];
+  }
+  const exact = items.find((item) => nameKey(item.title) === nameKey(whole));
+  const parts = whole.split(/\s+(?:and|&|or)\s+|\s*\/\s*/i).map((part) => part.trim()).filter(Boolean);
+  if (!exact && parts.length > 1) {
+    const found = parts.map((part) => bestFor(items, part, true));
+    if (found.some(Boolean)) {
+      return parts.map(function (part, index) {
+        const item = found[index];
+        return { name: item ? item.title : part.charAt(0).toUpperCase() + part.slice(1), item: item };
+      });
+    }
+  }
+  const item = exact || bestFor(items, whole, false);
+  return [{ name: item ? item.title : whole, item: item }];
 }
