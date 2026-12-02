@@ -2601,3 +2601,53 @@ textarea {
   background: color-mix(in srgb, var(--danger) 18%, transparent);
   color: var(--danger);
 }
+
+/* Saved cooking plans, folded at the bottom of the plan */
+.saved-summary {
+  cursor: pointer;
+}
+
+.saved-item {
+  padding-left: 0.5rem;
+}
+
+.saved-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.2rem 0.5rem;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.saved-meals {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-add {
+  flex-shrink: 0;
+}
+
+/* The tick box in a question, e.g. "Save this week" when finishing */
+.ask-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0.75rem;
+  cursor: pointer;
+}
+
+.ask-option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}

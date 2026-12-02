@@ -201,9 +201,47 @@ def test_phone(p, sheet):
     page.fill("#plan-review .plan-note input", "More chilli")
     page.keyboard.press("Enter")
     page.screenshot(path=SHOTS / "phone-plan-review.png")
+    expect(page.locator("#saved-plans")).to_be_hidden()  # nothing saved yet
     page.click("#plan-finish")
+    # Finishing offers to save the week; the box starts unticked
+    expect(page.locator("#ask-option")).to_be_visible()
+    expect(page.locator("#ask-option-box")).not_to_be_checked()
+    page.click("#ask-option")
+    page.screenshot(path=SHOTS / "phone-plan-finish-save.png")
     page.click("#ask-dialog button[value=ok]")
     expect(page.locator("#plan-empty")).to_be_visible()
+    expect(page.locator("#toast")).to_contain_text("Plan finished and saved as Week of")
+    # The empty plan shows the saved weeks, open
+    saved = page.locator("#saved-plans")
+    expect(saved).to_be_visible()
+    expect(saved).to_have_attribute("open", "")
+    expect(page.locator("#saved-plans-summary")).to_have_text("Saved plans (1)")
+    expect(page.locator(".saved-item .saved-meals")).to_have_text("Miso Aubergine with Soba")
+    page.screenshot(path=SHOTS / "phone-plan-saved.png")
+    # Rename it
+    page.click(".saved-item .saved-text")
+    expect(page.locator("#saved-dialog")).to_be_visible()
+    expect(page.locator("#saved-title")).not_to_be_focused()  # no keyboard popping up
+    page.fill("#saved-title", "Miso week")
+    page.click("#saved-form button[value=save]")
+    expect(page.locator(".saved-item .plan-title")).to_have_text("Miso week")
+    # Add brings the meal back, at the same servings; a second Add changes nothing
+    page.click(".saved-item .saved-add")
+    expect(page.locator("#toast")).to_contain_text("Added 1 meal")
+    expect(page.locator("#plan-shop .plan-title")).to_have_text("Miso Aubergine with Soba")
+    expect(page.locator("#plan-shop .step-value")).to_have_text("4")
+    expect(saved).not_to_have_attribute("open", "")  # folded away once the plan has meals
+    page.click("#saved-plans-summary")
+    page.click(".saved-item .saved-add")
+    expect(page.locator("#toast")).to_contain_text("1 already planned")
+    # Out of the plan again, and the saved plan deleted
+    page.click("#plan-shop .shop-remove")
+    page.click("#ask-dialog button[value=ok]")
+    expect(page.locator("#plan-empty")).to_be_visible()
+    page.click(".saved-item .saved-text")
+    page.click("#saved-delete")
+    page.click("#ask-dialog button[value=ok]")
+    expect(saved).to_be_hidden()
     close_recipe(page)
     # Clear the shopping list again, for the laptop's turn
     page.goto(BASE + "#/shopping")
@@ -308,7 +346,11 @@ def test_laptop_second_device(p, sheet):
         if not boxes.nth(i).is_checked():
             boxes.nth(i).click()
     page.click("#plan-finish")
+    page.click("#ask-option")  # saved for later: it reaches the Sheet, for the other phone
     page.click("#ask-dialog button[value=ok]")
+    page.wait_for_timeout(2500)
+    shared_saved = [i for i in sheet.stores.get("saved-plans", {}).values() if not i.get("deleted")]
+    assert len(shared_saved) == 1 and shared_saved[0]["title"].startswith("Week of"), shared_saved
     page.goto(BASE + "#/shopping")
     page.click("#shop-delete")
     page.click("#ask-dialog button[value=ok]")

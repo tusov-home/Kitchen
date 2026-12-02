@@ -71,7 +71,7 @@ above. If a look-only change turns out bigger than expected, say so.
   `apps-script/Code.gs`. Never rename storage keys or fields without a
   migration; old data must keep loading.
 - `Code.gs` is field-agnostic: one Sheet tab per collection (`Recipes`,
-  `shopping`, `pantry`, `pantry-sections`, `plan`), each item
+  `shopping`, `pantry`, `pantry-sections`, `plan`, `saved-plans`), each item
   stored as JSON. The plan is one item (id `current`) whose meals merge
   entry by entry. `chores` and `projects` tabs may remain from removed
   features; the app no longer reads them.
@@ -123,6 +123,9 @@ above. If a look-only change turns out bigger than expected, say so.
 - One width everywhere: `--content-w` and `--gutter` set the edges of pages,
   sheets and bottom bars alike. Type-in fields in bottom bars use the
   shopping style (`.shop-add`: plain input + `.button`).
+- Cooking plan: Finish plan shows only when every meal is ticked cooked; its
+  question has a "Save this week" tick box (`askWithOption` in `ask.js`).
+  Saved plans (`saved-plans` collection) fold at the bottom of the plan.
 - Pages, swipeable in this order: Recipes, Shopping, Pantry, Settings (all icons in the top bar).
 - Main actions live in a bar at the bottom of every page (`.page-dock`).
   Keep the `interactive-widget=resizes-content` viewport setting: it lifts

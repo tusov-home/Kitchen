@@ -6,6 +6,7 @@ import * as state from "./state.js";
 import * as shopping from "./shoppingState.js";
 import { pantry, pantrySections } from "./pantryState.js";
 import { plans } from "./planState.js";
+import { savedPlans } from "./savedPlansState.js";
 import * as storage from "./storage.js";
 import { normaliseRecipe } from "./lib/recipes.js";
 
@@ -61,6 +62,7 @@ const COLLECTIONS = [
   { name: "pantry", store: pantry },
   { name: "plan", store: plans },
   { name: "pantry-sections", store: pantrySections },
+  { name: "saved-plans", store: savedPlans },
 ];
 
 // Returns false if the Sheet's script is too old to know about collections.

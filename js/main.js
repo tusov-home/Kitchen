@@ -25,6 +25,7 @@ import { pantry, pantrySections } from "./pantryState.js";
 import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
 import { initPantrySections, openSections } from "./ui/pantrySections.js";
 import { decorateIngredients } from "./ui/recipePantry.js";
+import { savedPlans } from "./savedPlansState.js";
 
 const views = {
   list: document.getElementById("view-list"),
@@ -311,6 +312,12 @@ pantry.onChange(function () {
   }
 });
 // The plan can change on the other phone too.
+// Saved plans can change on the other phone too.
+savedPlans.onChange(function () {
+  if (current.screen === "plan") {
+    renderPlan();
+  }
+});
 plans.onChange(function () {
   if (current.screen === "plan") {
     renderPlan();

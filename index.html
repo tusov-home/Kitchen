@@ -167,6 +167,12 @@
       <p class="hint">Tick what you cooked, and add a note for next time.</p>
       <ul id="plan-review" class="plan-list"></ul>
     </section>
+    <!-- Weeks saved when finishing a plan, to cook again -->
+    <details id="saved-plans" class="plan-section saved-plans" hidden>
+      <summary id="saved-plans-summary" class="plan-heading saved-summary">Saved plans</summary>
+      <p class="hint">Tap <strong>Add</strong> to put a week's meals in the plan again, at the same servings. Tap a name to rename or delete it.</p>
+      <ul id="saved-plans-list" class="plan-list"></ul>
+    </details>
   </main>
   <main id="view-pantry" class="view" hidden>
     <h1 class="page-title">Pantry</h1>
@@ -378,6 +384,7 @@
   <dialog id="ask-dialog" class="dialog ask-dialog">
     <form method="dialog" class="dialog-body">
       <p id="ask-text" class="ask-text" tabindex="-1" autofocus></p>
+      <label id="ask-option" class="ask-option" hidden><input id="ask-option-box" type="checkbox"> <span id="ask-option-text"></span></label>
       <div class="actions">
         <span class="spacer"></span>
         <button class="button" value="cancel">Cancel</button>
@@ -403,6 +410,22 @@
     </form>
   </dialog>
 
+
+  <!-- Rename or delete a saved cooking plan -->
+  <dialog id="saved-dialog" class="dialog">
+    <form method="dialog" class="dialog-body" id="saved-form">
+      <h2 tabindex="-1" autofocus class="dialog-title">Saved plan</h2>
+      <label for="saved-title">Name</label>
+      <input id="saved-title" type="text" required autocomplete="off">
+      <p id="saved-meals" class="hint"></p>
+      <div class="actions">
+        <button id="saved-delete" class="button danger" type="button">Delete</button>
+        <span class="spacer"></span>
+        <button class="button" value="cancel" formnovalidate>Cancel</button>
+        <button class="primary" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- The pantry's categories -->
   <dialog id="sections-dialog" class="dialog">

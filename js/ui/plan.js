@@ -2,7 +2,7 @@
 // meals to shop for (servings, remove, "Add to shopping list"), then, once
 // shopped, the review: cooked and a note, and "Finish plan".
 import * as state from "../state.js";
-import { ask } from "./ask.js";
+import { ask, askWithOption } from "./ask.js";
 import * as storage from "../storage.js";
 import * as plan from "../planState.js";
 import { canEdit, cookedNote } from "../lib/recipes.js";
@@ -10,6 +10,8 @@ import { formatAmount } from "../lib/scale.js";
 import { getMyName } from "./name.js";
 import { showToast } from "./toast.js";
 import { setQueue } from "./recipeQueue.js";
+import { renderSavedPlans, initSavedPlans } from "./savedPlans.js";
+import { saveCurrentPlan } from "../savedPlansState.js";
 
 const rowHead = document.getElementById("plan-head");
 const rowCount = document.getElementById("plan-count");
@@ -163,6 +165,7 @@ export function renderPlan() {
   shopSection.hidden = toShop.length === 0;
   reviewSection.hidden = toReview.length === 0;
   empty.hidden = meals.length > 0;
+  renderSavedPlans(meals.length === 0);
 
   shopAllButton.hidden = toShop.length === 0;
   shopAllButton.textContent = "Add " + (toShop.length === 1 ? "1 recipe" : toShop.length + " recipes") + " to shopping list";
@@ -173,6 +176,7 @@ export function renderPlan() {
 }
 
 export function initPlan() {
+  initSavedPlans();
   hideCookedButton.addEventListener("click", function () {
     storage.saveSettings(Object.assign(storage.loadSettings(), { planHideCooked: !hidingCooked() }));
     renderPlan();
@@ -188,11 +192,14 @@ export function initPlan() {
     const question = left
       ? left + (left === 1 ? " meal isn't" : " meals aren't") + " ticked as cooked. Finish the plan anyway?"
       : "Finish this plan? It starts empty again.";
-    ask(question, "Finish plan").then(function (yes) {
-      if (yes) {
-        plan.finishPlan();
-        showToast("Plan finished");
+    // A week worth repeating can be saved on the way out.
+    askWithOption(question, "Finish plan", "Save this week to cook again later").then(function (answer) {
+      if (!answer.yes) {
+        return;
       }
+      const saved = answer.option ? saveCurrentPlan() : null;
+      plan.finishPlan();
+      showToast(saved ? "Plan finished and saved as " + saved.title : "Plan finished");
     });
   });
 }

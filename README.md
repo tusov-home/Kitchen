@@ -30,7 +30,7 @@ Kitchen lives in the `tusov-home` organization so it has its own web address. Pa
 - **Owner, tags and sorting:** open a list and tap **Filter** at its top (or press F). Tap a name to see only that person's recipes, a tag to narrow down, and **Sort** for Newest or A–Z. Each phone remembers its sort order.
 - **Shopping list:** recipes come from the cooking plan, each at its planned servings. The list groups everything by shop section; tick things off as you buy them, and they fold away under **Ticked**. The **For:** line only names recipes that still have something left to buy. When everything is ticked, the next **Add … to shopping list** from the plan starts a fresh list, so old trips don't pile up. **Remove ticked** and **Start over** are at the bottom, with the box for adding anything else.
 - **Swipe through recipes:** on an open recipe, swipe left for the next one, or right to add it to the cooking plan; OK on the notice brings the next, and **Cancel** takes it out again. The order follows the list you came from. Pull down from the top, tap above it, or use Back to return to the list. On the laptop: → and ←.
-- **Cooking plan:** swipe a recipe right, or press P on the laptop. A **Cooking plan** row appears above Meals (P opens it); the plan opens as a sheet over the recipes, and closes like a recipe (pull down, tap above it, Back or Esc). There you set the servings for each meal and tap **Add … to shopping list**. After eating, tick what you cooked and add a note. **Finish plan** appears once every meal is ticked (take out one you won't cook with its ×). The plan is shared between both phones.
+- **Cooking plan:** swipe a recipe right, or press P on the laptop. A **Cooking plan** row appears above Meals (P opens it); the plan opens as a sheet over the recipes, and closes like a recipe (pull down, tap above it, Back or Esc). There you set the servings for each meal and tap **Add … to shopping list**. After eating, tick what you cooked and add a note. **Finish plan** appears once every meal is ticked (take out one you won't cook with its ×). When finishing, tick **Save this week to cook again later** to keep it: it's saved as "Week of …". **Saved plans** sits at the bottom of the cooking plan (open when the plan is empty): **Add** puts a week's meals back in the plan at the same servings, without touching what's already planned; tap a name to rename or delete it. Saved plans are shared between both phones. The plan is shared between both phones.
 - **Jump around a recipe:** the bar at the bottom goes straight to the notes, ingredients or method (I and M on the laptop).
 ## Install as an app
 
@@ -162,6 +162,9 @@ js/ui/tabs.js         the page icons and swiping between pages
 js/ui/pantry.js       the pantry screen
 js/ui/pantrySections.js  the Pantry categories dialog
 js/ui/recipePantry.js  Have / Low / Out on a recipe's ingredients, while cooking
+js/ui/savedPlans.js   saved cooking plans, at the bottom of the plan
+js/savedPlansState.js saved cooking plans (synced, Sheet tab "saved-plans")
+js/lib/savedPlans.js  pure helpers: naming, saving and re-adding a saved plan
 js/ui/editor.js       add/edit form
 js/ui/settings.js     settings page: your name, sync, backup, privacy
 js/ui/screenAwake.js  keeps the phone screen on while a recipe is open or a timer runs
