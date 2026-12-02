@@ -184,13 +184,14 @@ def test_phone(p, sheet):
     page.click("#plan-shop-all")
     expect(page.locator("#cart-count")).to_have_text("3")
     expect(page.locator("#plan-shop-section")).to_be_hidden()
-    expect(page.locator("#plan-finish")).to_be_visible()
+    expect(page.locator("#plan-finish")).to_be_hidden()  # not before everything is cooked
     close_recipe(page)
     expect(page.locator("#suggest-open")).to_have_count(0)  # the suggestion is gone
     page.click("#plan-row")
     expect(page.locator("#view-plan")).to_be_visible()
     # Review: cooked goes into the notes; no stars any more
     page.click("#plan-review .plan-cooked input")
+    expect(page.locator("#plan-finish")).to_be_visible()  # all cooked now
     expect(page.locator("#plan-review .star")).to_have_count(0)
     expect(page.locator("#plan-hide-cooked")).to_have_text("Hide cooked")
     page.click("#plan-hide-cooked")
@@ -301,6 +302,11 @@ def test_laptop_second_device(p, sheet):
     page.keyboard.press("p")
     expect(page.locator("#view-plan")).to_be_visible()
     page.click("#plan-shop-all")
+    expect(page.locator("#plan-finish")).to_be_hidden()
+    boxes = page.locator("#plan-review .plan-cooked input")
+    for i in range(boxes.count()):
+        if not boxes.nth(i).is_checked():
+            boxes.nth(i).click()
     page.click("#plan-finish")
     page.click("#ask-dialog button[value=ok]")
     page.goto(BASE + "#/shopping")

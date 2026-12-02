@@ -166,7 +166,10 @@ export function renderPlan() {
 
   shopAllButton.hidden = toShop.length === 0;
   shopAllButton.textContent = "Add " + (toShop.length === 1 ? "1 recipe" : toShop.length + " recipes") + " to shopping list";
-  finishButton.hidden = toReview.length === 0 || toShop.length > 0;
+  // Only once every meal is ticked as cooked, so it can't be finished by
+  // accident. A meal you won't cook can leave the plan with its ×.
+  const allCooked = toReview.length > 0 && cookedCount === toReview.length;
+  finishButton.hidden = !allCooked || toShop.length > 0;
 }
 
 export function initPlan() {

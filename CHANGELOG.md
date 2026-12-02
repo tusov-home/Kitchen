@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-02 c
+- Cooking plan: **Finish plan** only appears once every meal is ticked as cooked, so it can't be pressed by accident. A meal you won't cook can still leave the plan with its ×.
+
 ## 2026-12-02 b
 - Shopping list: rows under "Check you have" show their pantry status (Have, Low, Out or Not in pantry), live, so you can tick off what you have at a glance. "Salt and pepper" shows one label each.
 
