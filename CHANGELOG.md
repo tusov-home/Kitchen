@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-02 b
+- Shopping list: rows under "Check you have" show their pantry status (Have, Low, Out or Not in pantry), live, so you can tick off what you have at a glance. "Salt and pepper" shows one label each.
+
 ## 2026-12-02 a
 - The suggestion ("Need an idea?") is gone, with its shortcuts I, T and K. The recipes page starts with the plan, Meals and Sauces.
 - Shopping list: the "For:" line only names recipes that still have something left to buy. Once everything is ticked, the next shopping from the plan starts a fresh list instead of adding to the old one.

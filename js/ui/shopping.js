@@ -3,6 +3,11 @@ import * as shopping from "../shoppingState.js";
 import { ask } from "./ask.js";
 import { groupBySection, itemLabel, progress, recipesLeft } from "../lib/shopping.js";
 import { showToast } from "./toast.js";
+import { pantry } from "../pantryState.js";
+import { ingredientTargets, STATUS_LABELS } from "../lib/pantry.js";
+
+// The section for things you probably have at home.
+const CHECK_SECTION = "Check you have";
 
 const recipesLine = document.getElementById("shop-recipes");
 const progressBox = document.getElementById("shop-progress");
@@ -29,7 +34,24 @@ export function renderCartCount() {
   cartCount.textContent = left > 99 ? "99+" : String(left);
 }
 
-function itemRow(key, item) {
+// What the pantry says now, as small labels: "Have", or "Salt: Have" and
+// "Black pepper: Low" for a line naming two things. Live, so a status you
+// changed while cooking shows here too.
+function pantryLabels(item) {
+  const targets = ingredientTargets(pantry.getAll(), item.name);
+  return targets.map(function (target) {
+    const label = document.createElement("span");
+    const status = target.item ? target.item.status : "none";
+    label.className = "ing-status shop-status status-" + status;
+    const text = target.item ? STATUS_LABELS[status] : "Not in pantry";
+    label.textContent = targets.length > 1 ? target.name + ": " + text : text;
+    return label;
+  });
+}
+
+// showPantry: in "Check you have", the pantry status takes the place of
+// the plain "In your pantry" note.
+function itemRow(key, item, showPantry) {
   const row = document.createElement("li");
   row.className = "shop-item" + (item.checked ? " checked" : "");
 
@@ -45,11 +67,15 @@ function itemRow(key, item) {
   name.className = "shop-name";
   name.textContent = itemLabel(item);
   text.appendChild(name);
-  const notes = (item.inPantry ? ["In your pantry"] : []).concat(item.sources);
-  if (notes.length) {
+  const labels = showPantry ? pantryLabels(item) : [];
+  const notes = (item.inPantry && !showPantry ? ["In your pantry"] : []).concat(item.sources);
+  if (notes.length || labels.length) {
     const from = document.createElement("span");
     from.className = "shop-from";
-    from.textContent = notes.join(" · ");
+    from.append(...labels);
+    if (notes.length) {
+      from.append((labels.length ? " " : "") + notes.join(" · "));
+    }
     text.appendChild(from);
   }
   label.append(box, text);
@@ -103,7 +129,7 @@ export function renderShopping() {
     const items = document.createElement("ul");
     items.className = "shop-items";
     for (const entry of left) {
-      items.appendChild(itemRow(entry.key, entry.item));
+      items.appendChild(itemRow(entry.key, entry.item, group.section === CHECK_SECTION));
     }
     section.append(heading, items);
     sections.appendChild(section);

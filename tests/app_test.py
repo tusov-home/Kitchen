@@ -879,9 +879,21 @@ def test_pantry_tabs(p, sheet):
     add_to_list(page, "Miso Aubergine with Soba")
     open_tab(page, "shopping")
     miso = page.locator(".shop-item", has_text="white miso")
-    expect(miso).to_contain_text("In your pantry")
     expect(page.locator(".shop-section", has_text="Check you have")).to_contain_text("white miso")
     expect(page.locator(".shop-section", has_text="Produce")).to_contain_text("aubergines")
+    # Its pantry status shows on the row, live
+    expect(miso.locator(".shop-status")).to_have_text("Have")
+    expect(miso).not_to_contain_text("In your pantry")
+    expect(page.locator(".shop-section", has_text="Produce").locator(".shop-status")).to_have_count(0)
+    page.screenshot(path=SHOTS / "phone-shopping-pantry-status.png")
+    open_tab(page, "pantry")
+    page.locator("#pantry-sections .pantry-item", has_text="White miso").locator(".status-pill").click()
+    open_tab(page, "shopping")
+    expect(miso.locator(".shop-status")).to_have_text("Low")
+    open_tab(page, "pantry")
+    page.locator("#pantry-sections .pantry-item", has_text="White miso").locator(".status-pill").click()
+    page.locator("#pantry-sections .pantry-item", has_text="White miso").locator(".status-pill").click()
+    expect(page.locator("#pantry-sections .pantry-item", has_text="White miso").locator(".status-pill")).to_have_text("Have")
 
     # Narrow phones: nothing sticks out sideways
     for width in (340, 360):

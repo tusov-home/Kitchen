@@ -2517,6 +2517,22 @@ textarea {
   vertical-align: 0.1em;
 }
 
+/* The same labels on the shopping list's "Check you have" rows */
+.shop-status {
+  margin: 0 0.35rem 0.15rem 0;
+  vertical-align: 0.05em;
+}
+
+.ing-status.status-have {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.ing-status.status-none {
+  border: 1px solid var(--glass-line);
+  color: var(--muted);
+}
+
 .ing-status.status-low {
   background: color-mix(in srgb, var(--warn) 18%, transparent);
   color: var(--warn);
