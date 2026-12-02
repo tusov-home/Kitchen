@@ -123,45 +123,57 @@ def leaf(draw, x, y, size, angle, colour):
     draw.polygon(shape, fill=colour)
 
 
-def vine(draw, x0, length, sway, seed, stem, leaves, width):
-    """One vine hanging from the top edge, swaying, with leaves on both sides."""
+def vine(draw, x0, length, sway, seed, stem, leaves, width, step=3, sizes=(36, 78)):
+    """One lush vine hanging from the top edge, nearly straight down, with
+    leaves on both sides (two at each knot) and a few short side shoots."""
     rnd = random.Random(seed)
     phase = rnd.uniform(0, 6.3)
     path = []
-    for i in range(0, 61):
-        t = i / 60
-        y = -20 + t * length
-        x = x0 + sway * math.sin(t * math.pi * 1.6 + phase) * t
+    for i in range(0, 81):
+        t = i / 80
+        y = -30 + t * length
+        x = x0 + sway * math.sin(t * math.pi * 1.2 + phase) * (0.3 + t)
         path.append((x, y))
     draw.line(path, fill=stem, width=width)
-    for i in range(3, len(path) - 1, 3):
+    for i in range(1, len(path) - 1, step):
         x, y = path[i]
-        side = 1 if (i // 3) % 2 else -1
-        size = rnd.uniform(26, 44) * (1 - 0.35 * i / len(path))
-        angle = math.pi / 2 + side * rnd.uniform(0.7, 1.2)
-        leaf(draw, x, y, size, angle, rnd.choice(leaves))
+        fade = 1 - 0.3 * i / len(path)
+        for side in (-1, 1):
+            if rnd.random() < 0.2:
+                continue  # a gap here and there, so it doesn't look like a rope
+            size = rnd.uniform(*sizes) * fade
+            # leaves hang outwards and down, some almost sideways
+            angle = math.pi / 2 - side * rnd.uniform(0.9, 1.9)
+            leaf(draw, x, y + rnd.uniform(-8, 8), size, angle, rnd.choice(leaves))
+        # side shoots that wander out and droop, with their own leaves
+        if rnd.random() < 0.35:
+            side = rnd.choice((-1, 1))
+            reach = rnd.uniform(50, 120)
+            shoot = [(x + side * reach * (k / 8), y + reach * 0.9 * (k / 8) ** 1.6) for k in range(9)]
+            draw.line(shoot, fill=stem, width=max(2, width // 2))
+            for k in range(2, 9, 2):
+                sx, sy = shoot[k]
+                leaf(draw, sx, sy, rnd.uniform(22, 44), math.pi / 2 - side * rnd.uniform(0.6, 1.6), rnd.choice(leaves))
 
 
 def vine_scene(dark):
     img = Image.new("RGB", (W, H))
     d = ImageDraw.Draw(img)
     if dark:
-        sky(d, [(0, (20, 26, 24)), (0.45, (30, 38, 34)), (0.7, (44, 42, 34)), (1, (18, 22, 20))])
+        sky(d, [(0, (20, 26, 24)), (0.45, (28, 35, 31)), (0.7, (36, 36, 30)), (1, (18, 22, 20))])
+        # a faint warm glow low down, much softer than before
         glow = Image.new("RGB", (W, H), (0, 0, 0))
-        ImageDraw.Draw(glow).ellipse([W * 0.1, H * 0.55, W * 1.1, H * 0.9], fill=(70, 58, 38))
-        img = ImageChops.screen(img, glow.filter(ImageFilter.GaussianBlur(70)))
+        ImageDraw.Draw(glow).ellipse([W * 0.1, H * 0.6, W * 1.1, H * 0.92], fill=(40, 33, 22))
+        img = ImageChops.screen(img, glow.filter(ImageFilter.GaussianBlur(80)))
         d = ImageDraw.Draw(img)
-        far, near = [(34, 46, 38), (38, 52, 42)], [(48, 66, 50), (58, 78, 56), (70, 84, 58)]
-        far_stem, near_stem = (30, 40, 33), (40, 54, 42)
+        leaves = [(46, 66, 48), (56, 78, 54), (68, 88, 58), (40, 58, 42)]
+        stem = (42, 54, 40)
     else:
         sky(d, [(0, (214, 222, 214)), (0.5, (230, 232, 222)), (1, (208, 214, 198))])
-        far, near = [(184, 198, 178), (176, 192, 168)], [(138, 162, 118), (124, 150, 106), (150, 170, 124)]
-        far_stem, near_stem = (176, 188, 168), (128, 146, 112)
-    # far vines, small and faint, then near ones, larger and stronger
-    for i, x in enumerate([40, 150, 270, 400, 500]):
-        vine(d, x, H * random.Random(30 + i).uniform(0.45, 0.8), 40, 30 + i, far_stem, far, 4)
-    for i, x in enumerate([-10, 120, 330, 470]):
-        vine(d, x, H * random.Random(50 + i).uniform(0.55, 1.0), 60, 50 + i, near_stem, near, 6)
+        leaves = [(132, 158, 112), (118, 146, 100), (148, 170, 122), (160, 180, 136)]
+        stem = (122, 140, 106)
+    # one vine, about two thirds of the way across
+    vine(d, W * 0.66, H * 0.92, 26, 51, stem, leaves, 6)
     return img
 
 
@@ -175,5 +187,5 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     finish(dark_scene(), "nature-dark.webp", 26)
     finish(light_scene(), "nature-light.webp", 28)
-    finish(vine_scene(True), "vine-dark.webp", 9)
-    finish(vine_scene(False), "vine-light.webp", 9)
+    finish(vine_scene(True), "vine-dark.webp", 7)
+    finish(vine_scene(False), "vine-light.webp", 7)

@@ -101,7 +101,7 @@ above. If a look-only change turns out bigger than expected, say so.
   tilts with the finger and flies off turned. Recipe/plan docks are the
   card's bottom edge and move with it (`syncDock` in `tabs.js`). Meals,
   sauces and search float above the search bar (`#list-dock` stays usable);
-  that sheet shows blurred falling vines (`backgrounds/vine-*.webp`, also
+  that sheet shows one blurred lush vine at ~2/3 width (`backgrounds/vine-*.webp`, also
   painted by `tools/make_backgrounds.py`) with frosted cards on top. The stone
   texture, Mincho serif and large ensō were retired (Tõnis found them heavy).
 - Friendly shapes: big radii (`--radius*`), rows with a tinted icon tile, a

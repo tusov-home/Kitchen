@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-02 f
+- Meals sheet: one lush vine instead of many small ones, hanging about two thirds of the way across; the warm glow in dark mode is much softer.
+
 ## 2026-12-02 e
 - Meals, Sauces and search: blurred vines falling from above behind the list (a dusky green in dark mode, a misty meadow green in light mode), and the recipe cards on it are see-through frosted glass again.
 
