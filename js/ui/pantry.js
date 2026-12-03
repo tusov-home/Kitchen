@@ -25,15 +25,47 @@ const deleteButton = document.getElementById("pantry-delete");
 let filter = "all"; // "all" or "low"
 let editingId = null;
 
-// Low or out, and not already waiting on the shopping list.
-function needToBuy() {
+// The names waiting (not ticked) on the shopping list.
+function namesOnList() {
   const list = shopping.getCurrent();
-  const onList = new Set(
+  return new Set(
     Object.values(list ? list.items : {})
       .filter((item) => !item.removed && !item.checked)
       .map((item) => nameKey(item.name))
   );
+}
+
+// Low or out, and not already waiting on the shopping list.
+function needToBuy() {
+  const onList = namesOnList();
   return lowOrOut(pantry.getAll()).filter((item) => !onList.has(nameKey(item.title)));
+}
+
+const BASKET_ICON = '<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+  + '<path d="M3.5 10h17l-1.7 8.4a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="M8 10l3.2-5.5"/>'
+  + '<path d="M16 10l-3.2-5.5"/><path d="M9 13.5v3.5M12 13.5v3.5M15 13.5v3.5"/></svg>';
+const CHECK_ICON = '<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+  + '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+// A low or out item: a basket that puts just this one on the shopping
+// list. Once it's there, a tick shows instead.
+function basketButton(item) {
+  const onList = namesOnList().has(nameKey(item.title));
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "pantry-basket" + (onList ? " on-list" : "");
+  button.innerHTML = onList ? CHECK_ICON : BASKET_ICON;
+  button.title = onList ? "On the shopping list" : "Add to the shopping list";
+  button.setAttribute("aria-label", item.title + (onList ? " is on the shopping list" : ": add to the shopping list"));
+  button.setAttribute("aria-pressed", onList ? "true" : "false");
+  button.addEventListener("click", function () {
+    if (shopping.addOwnItem(item.title, { pantryId: item.id })) {
+      showToast(item.title + " added to the shopping list");
+    } else {
+      showToast(item.title + " is already on the shopping list");
+    }
+  });
+  return button;
 }
 
 export function renderPantryBadge() {
@@ -61,7 +93,11 @@ export function itemRow(item) {
   status.setAttribute("aria-label", item.title + ": " + STATUS_LABELS[item.status] + ". Tap to change.");
   status.addEventListener("click", () => cycleStatus(item.id));
 
-  row.append(name, status);
+  if (item.status === "have") {
+    row.append(name, status);
+  } else {
+    row.append(name, basketButton(item), status);
+  }
   return row;
 }
 

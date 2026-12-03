@@ -845,12 +845,33 @@ def test_pantry_tabs(p, sheet):
     expect(page.locator("#pantry-sections .pantry-name:has-text('Oat milk')")).to_have_count(0)
     page.screenshot(path=SHOTS / "phone-7-pantry.png", full_page=True)
 
-    # Low/out → shopping list; buying it restocks the pantry
+    # Only Low/Out rows have a basket; it puts just that one on the list
+    expect(rice.locator(".pantry-basket")).to_be_visible()
+    other = page.locator("#pantry-sections .pantry-item").filter(has_not_text="Rice").first
+    other_name = other.locator(".pantry-name").inner_text()
+    expect(other.locator(".pantry-basket")).to_have_count(0)
+    other.locator(".status-pill").click()  # Have → Low
+    expect(other.locator(".pantry-basket")).to_be_visible()
+    expect(page.locator("#pantry-to-shopping")).to_have_text("Restock: add 2 to shopping")
+    rice.locator(".pantry-basket").click()
+    expect(page.locator("#toast")).to_contain_text("Rice added to the shopping list")
+    expect(rice.locator(".pantry-basket")).to_have_class(re.compile("on-list"))
+    expect(other.locator(".pantry-basket")).not_to_have_class(re.compile("on-list"))
     expect(page.locator("#pantry-to-shopping")).to_have_text("Restock: add 1 to shopping")
+    page.screenshot(path=SHOTS / "phone-pantry-basket.png")
+    rice.locator(".pantry-basket").click()
+    expect(page.locator("#toast")).to_contain_text("Rice is already on the shopping list")
+    open_tab(page, "shopping")
+    expect(page.locator(".shop-item", has_text="Rice")).to_have_count(1)
+    expect(page.locator(".shop-item", has_text=other_name)).to_have_count(0)
+    open_tab(page, "pantry")
+
+    # Restock adds the rest; buying restocks the pantry
     page.click("#pantry-to-shopping")
     expect(page.locator("#pantry-restock")).to_be_hidden()
     open_tab(page, "shopping")
     page.click(".shop-item:has-text('Rice') .shop-check")
+    page.locator(".shop-item", has_text=other_name).locator(".shop-check").click()
     open_tab(page, "pantry")
     expect(page.locator("#pantry-sections .pantry-item", has_text="Rice").locator(".status-pill")).to_have_text("Have")
     expect(page.locator("#pantry-count")).to_be_hidden()

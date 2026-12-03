@@ -295,6 +295,10 @@ shoppingState.onChange(function () {
   renderCartCount();
   if (current.screen === "shopping") {
     renderShopping();
+  } else if (current.screen === "pantry") {
+    renderPantry(); // the baskets and the Restock count
+  } else if (current.screen === "browse") {
+    renderList(); // pantry rows in a search have baskets too
   }
 });
 

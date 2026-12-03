@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-03 a
+- Pantry: Low and Out rows get a small basket button that puts just that item on the shopping list; once it's there, the basket turns into a tick. Restock still adds all the rest at once.
+
 ## 2026-12-02 f
 - Meals sheet: one lush vine instead of many small ones, hanging about two thirds of the way across; the warm glow in dark mode is much softer.
 
