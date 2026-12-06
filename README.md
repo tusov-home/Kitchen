@@ -16,6 +16,7 @@ Kitchen lives in the `tusov-home` organization so it has its own web address. Pa
 - **Add a recipe:** copy the recipe from Claude, tap **+** next to the search box, tap the text box and paste. On the laptop, N then Ctrl+V is enough. The first line becomes the title (you can change it). Add tags like `quick, weekend, chicken`.
 - **Amounts in the method:** when a step mentions an ingredient, its total amount from the ingredients list follows in brackets ("Cook the noodles (200 g)"), at the planned servings, so there's no scrolling up and down. Ingredients without an amount (salt to taste), and steps that already say how much ("Cook 100 g noodles"), are left as written.
 - **Timers:** times in a recipe ("20 min", "1 hour 30 minutes", "10–12 minutes") are underlined; tap one to start a timer, named after its step ("Roast"). Several can run at once, as chips above the bottom bar on every page: tap the clock to pause or go on, the name to open the recipe, × to stop. When time is up the chip turns green, chimes and vibrates until you tap **Done** (or press X). Timers stay on the phone that started them and survive a reload. If the app is in the background, the alarm comes when you return to it.
+- **Start screen:** the steaming pot greets on the first opening of the day; later openings go straight in.
 - **Screen stays on** while a recipe is open (Chrome on Android, Edge and Chrome on Windows), so it doesn't go dark mid-cooking. Closing the recipe lets it dim as usual.
 - **Find it again:** type in the search bar at the bottom of the recipes page (name, tag or ingredient); the results open in a sheet on top while you type. Matching recipes come first, then matching **pantry** items, each with its Have / Low / Out button, so you can mark something running low without scrolling the whole pantry. Empty the box, or close the sheet, to go back.
 - **Everything opens the same way:** Meals, Sauces & condiments, search results, the cooking plan and a recipe all open as sheets on top of the recipes page. Close any of them by pulling down from the top, tapping above it, phone Back, or Esc on the laptop. A recipe opened from a list or the plan closes back to that list or plan.
@@ -188,7 +189,7 @@ tests/                unit tests and browser tests (made-up recipes only)
 ```
 node --test tests/*.test.mjs     # pure helpers + Code.gs against a fake Sheet
 python tests/app_test.py         # browser: Android phone + laptop with keyboard, fake Sheet
-python3 ../app-standards/tests/phone_checks.py tests/phone.config.json   # shared phone checks (clone tusov-home/app-standards next to this folder)
+python3 ../app-standards/tests/phone_checks.py tests/phone.config.json   # shared phone checks incl. speed with 2 years of made-up data (tests/bigdata.js)
 ```
 
 ## Credits

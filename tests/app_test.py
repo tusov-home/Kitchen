@@ -1727,6 +1727,18 @@ def test_phone_standard_safety(p):
     ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
     page = ctx.new_page()
     watch_errors(page, errors)
+    # Start screen: a 2-second greeting on the first opening of the day, then straight in
+    page.goto(BASE + "#/")
+    t0 = time.time()
+    page.locator("#splash").wait_for(state="detached", timeout=10000)
+    first = time.time() - t0
+    page.goto(BASE + "?again=1#/")
+    t0 = time.time()
+    page.locator("#splash").wait_for(state="detached", timeout=10000)
+    again = time.time() - t0
+    assert first > 1.5 and again < 1.2, (first, again)
+    print(f"start screen once a day: ok ({first:.1f} s, then {again:.1f} s)")
+
     page.goto(BASE + "#/new")
     page.fill("#edit-text", "Test soup (made up)\n- 1 onion")
     page.fill("#edit-tags", "quick")

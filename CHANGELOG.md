@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06 b
+- **Start screen once a day:** the steaming pot greets for 2 seconds on the first opening of the day; later openings go straight in (the app is ready in about 0,1 s).
+- New **speed checks** (shared phone checks): start, layout jumps, every page and the common taps measured on a phone slowed down 4×, also with two years of made-up recipes, pantry and saved plans (`tests/bigdata.js`). Everything answers within 90 ms.
+
 ## 2026-12-06 a
 Brought up to the shared phone standard (`mobile.md`), checked by the new shared phone checks (54/54).
 - **Bigger tap areas:** page icons, the logo, Edit and Copy on a recipe, servings − / +, pantry filters and Have / Low / Out, Meal / Sauce switch, Ingredients / Method buttons, pantry category arrows and the tags line are all at least 44 px. **Ingredient lines** in a recipe are now full 44 px rows (easier to tap with wet fingers).

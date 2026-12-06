@@ -440,11 +440,27 @@ if (draft && parseRoute(location.hash).screen !== "edit") {
 }
 hideSplash();
 
-// The start screen stays at least 2 seconds, so the wobble reads as a
-// greeting rather than a flicker; then it fades away.
+// The start screen is a greeting once a day: the first opening of the day keeps it at
+// least 2 seconds, so the wobble reads as a greeting rather than a flicker. Later openings
+// that day fade it out as soon as the app is ready (mobile.md §7: usable within 1 s).
+// "kitchen.splash.v1" holds only the date of the last greeting, on this device.
+function greetedToday() {
+  // Named inside the function: hideSplash() runs before a top-level const further down would exist.
+  const SPLASH_KEY = "kitchen.splash.v1";
+  const today = new Date().toLocaleDateString("sv"); // YYYY-MM-DD in local time
+  let last = "";
+  try {
+    last = localStorage.getItem(SPLASH_KEY) || "";
+    localStorage.setItem(SPLASH_KEY, today);
+  } catch (e) {
+    // no storage: greet every time
+  }
+  return last === today;
+}
+
 function hideSplash() {
   const splash = document.getElementById("splash");
-  const wait = Math.max(0, 2000 - performance.now());
+  const wait = greetedToday() ? 0 : Math.max(0, 2000 - performance.now());
   setTimeout(function () {
     splash.classList.add("splash-out");
     setTimeout(() => splash.remove(), 350);

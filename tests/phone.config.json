@@ -81,5 +81,105 @@
   "offline": {
     "page": "recipes",
     "text": "Meals"
+  },
+  "speed": {
+    "ready": "#meals-toggle",
+    "start_hash": "#/",
+    "interactions": [
+      {
+        "name": "open Meals",
+        "page": "recipes",
+        "steps": [
+          {
+            "click": "#meals-toggle"
+          }
+        ],
+        "after": [
+          {
+            "key": "Escape"
+          }
+        ]
+      },
+      {
+        "name": "open a recipe",
+        "page": "meals",
+        "steps": [
+          {
+            "click": ".recipe-card"
+          }
+        ],
+        "after": [
+          {
+            "key": "Escape"
+          }
+        ]
+      },
+      {
+        "name": "type in search",
+        "page": "recipes",
+        "before": [
+          {
+            "click": "#search"
+          }
+        ],
+        "steps": [
+          {
+            "key": "a"
+          }
+        ],
+        "after": [
+          {
+            "js": "() => { const s = document.getElementById('search'); s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); s.blur(); }"
+          },
+          {
+            "key": "Escape"
+          }
+        ]
+      },
+      {
+        "name": "pantry: tap Have / Low / Out",
+        "page": "pantry",
+        "steps": [
+          {
+            "click": ".status-pill"
+          }
+        ],
+        "after": []
+      },
+      {
+        "name": "shopping: tick an item",
+        "page": "shopping",
+        "steps": [
+          {
+            "click": ".shop-check"
+          }
+        ],
+        "after": [
+          {
+            "click": ".shop-check"
+          }
+        ]
+      },
+      {
+        "name": "plan: more servings",
+        "page": "plan",
+        "steps": [
+          {
+            "click": ".plan-stepper .step-button:last-child"
+          }
+        ],
+        "after": []
+      }
+    ],
+    "big_data": [
+      {
+        "js_file": "tests/bigdata.js",
+        "wait": 800
+      },
+      {
+        "reload": true,
+        "wait": 2600
+      }
+    ]
   }
 }

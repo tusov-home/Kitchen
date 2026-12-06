@@ -77,3 +77,6 @@ scene. Quiet, warm, no clutter.
   the heading takes the focus (`tabindex="-1"`), never a text box.
 - Every frequent action gets a keyboard shortcut in `js/ui/shortcuts.js`
   (never while typing, except Esc / Ctrl+S); list them in the README.
+- **Start screen once a day:** the steaming pot greets for at least 2 s on the first opening of the
+  day; later openings fade it out as soon as the app is ready (the phone standard's "usable within
+  1 s"). Only the date of the last greeting is kept, per device (`kitchen.splash.v1`).
