@@ -1,18 +1,21 @@
 // Starts the app and wires the modules together.
 import { APP_VERSION } from "./version.js";
+
+window.APP_VERSION = APP_VERSION; // for the error log (js/errors.js)
 import * as state from "./state.js";
 import * as sync from "./sync.js";
 import { parseRoute, trackHistory, go, goBack, stillClosing, getDepth, closeTo, closeToList } from "./ui/router.js";
 import { initList, renderList, focusSearch, toggleFilters, openFilters, setBrowse, getBrowse, getSearch, clearSearch } from "./ui/list.js";
 import { initRecipe, renderRecipe, canEditCurrent, swipeRecipe, showNextRecipe, addAndContinue, togglePlan } from "./ui/recipe.js";
 import { showToast } from "./ui/toast.js";
+import { initUpdateCheck } from "./update.js";
 import { initPlan, renderPlan } from "./ui/plan.js";
 import { plans } from "./planState.js";
 import { initRecipeJump, jumpTo } from "./ui/recipeJump.js";
 import { initHaptics } from "./ui/haptics.js";
 import { initAsk } from "./ui/ask.js";
 import { initName } from "./ui/name.js";
-import { initEditor, openEditor, saveFromEditor, cancelEditor } from "./ui/editor.js";
+import { initEditor, openEditor, saveFromEditor, cancelEditor, readDraft, discardDraft } from "./ui/editor.js";
 import { initSettings, setSettingsStatus, renderSettings } from "./ui/settings.js";
 import { keepScreenOn } from "./ui/screenAwake.js";
 import { initTimers, dismissAlarms } from "./ui/timers.js";
@@ -425,10 +428,16 @@ onInstallAvailable(function (available) {
 });
 installButton.addEventListener("click", install);
 initPwa();
+initUpdateCheck();
 
 window.addEventListener("hashchange", route);
 route();
 sync.startAutoSync();
+// The app was closed while a recipe form had unsaved typing (mobile.md §4): offer to go back to it.
+const draft = readDraft();
+if (draft && parseRoute(location.hash).screen !== "edit") {
+  showToast("Your unfinished \u201c" + draft.heading + "\u201d is kept.", { label: "Continue", run: () => go(draft.route) });
+}
 hideSplash();
 
 // The start screen stays at least 2 seconds, so the wobble reads as a

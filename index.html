@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <!-- Content security policy (mobile.md §12): only our own files, and Google Apps Script for the Sheet sync.
+       data: images are the paper-grain textures in style.css; style-src 'unsafe-inline' covers style="" set by the scripts. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Kitchen</title>
   <meta name="description" content="Our household recipe book: save recipes worked out with Claude and cook them again.">
   <!-- Phone status bar matches the page background (light and dark) -->
@@ -50,6 +53,21 @@
     </nav>
     <button id="install-app" class="button small" type="button" title="Install Kitchen as an app" hidden>Install app</button>
   </header>
+
+  <!-- js/update.js: a newer version has been published -->
+  <div class="update-banner" id="update-banner" role="status" hidden>
+    <span>A new version is ready.</span>
+    <span class="error-actions"><button id="update-reload" class="link-button" type="button">Reload</button>
+    <button id="update-hide" class="link-button" type="button">Later</button></span>
+  </div>
+
+  <!-- Safety net (js/errors.js): shown when something unexpected breaks. -->
+  <div class="error-banner" id="error-banner" role="alert" hidden>
+    <span>Something went wrong. Your recipes are safe.</span>
+    <span class="error-actions"><button class="link-button" type="button" data-err="reload">Reload</button>
+    <button class="link-button" type="button" data-err="copy">Copy details</button>
+    <button class="link-button" type="button" data-err="hide">Hide</button></span>
+  </div>
 
   <!-- List of recipes -->
   <main id="view-list" class="view">
@@ -224,6 +242,13 @@
     <h3>Privacy</h3>
     <p class="hint">Recipes are saved on this device. If sync is set up, they are also stored in your own Google Sheet, reached through the web app link: anyone with that link can read and change the recipes, so only share it with each other. Nothing else is sent anywhere, and there is no tracking. To delete everything, delete the recipes here and the Sheet in Google Drive.</p>
 
+    <p class="hint">Error log: if something breaks, a short note (what failed, when, app version) is kept on this device only, the last 20. It is never sent.</p>
+    <div class="actions" id="error-log-actions">
+      <span class="hint" id="error-log-status">Error log: empty.</span>
+      <button id="error-log-copy" class="button small" type="button" hidden>Copy error log</button>
+      <button id="error-log-clear" class="button small" type="button" hidden>Clear</button>
+    </div>
+
     <p class="hint version" id="app-version"></p>
     <p class="hint version">Font: DM Sans by Colophon Foundry (SIL Open Font License).</p>
   </main>
@@ -259,6 +284,8 @@
     <form id="edit-form" class="edit-form">
       <h1 id="edit-heading" tabindex="-1">Add recipe</h1>
       <p id="edit-based-on" class="hint" hidden></p>
+      <p id="edit-draft-note" class="draft-note" hidden>Filled in what you typed before the app closed.
+        <button id="edit-draft-discard" class="link-button" type="button">Start empty</button></p>
 
       <label for="edit-text">Recipe <span class="hint">paste it from Claude — the first line becomes the title</span></label>
       <textarea id="edit-text" rows="14" required></textarea>
@@ -451,6 +478,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- Plain script first: catches errors even if an app module fails to load (js/errors.js). -->
+  <script src="js/errors.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

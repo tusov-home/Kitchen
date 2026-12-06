@@ -19,6 +19,18 @@ export function renderSettings() {
   document.title = "Settings · Kitchen";
   urlInput.value = storage.loadSettings().syncUrl;
   nameInput.value = getMyName();
+  renderErrorLog();
+}
+
+// Settings → Privacy: the local error log kept by js/errors.js (this device only).
+function renderErrorLog() {
+  const list = window.hbErrors ? window.hbErrors.list() : [];
+  const last = list[list.length - 1];
+  document.getElementById("error-log-status").textContent = list.length
+    ? "Error log: " + list.length + (list.length > 1 ? " errors" : " error") + ", last " + new Date(last.at).toLocaleString("en-GB") + ": " + last.message
+    : "Error log: empty.";
+  document.getElementById("error-log-copy").hidden = !list.length;
+  document.getElementById("error-log-clear").hidden = !list.length;
 }
 
 export function setSettingsStatus(message) {
@@ -26,6 +38,18 @@ export function setSettingsStatus(message) {
 }
 
 export function initSettings() {
+  document.getElementById("error-log-copy").addEventListener("click", function () {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.hbErrors.copyText()).catch(function () {});
+    }
+    showToast("Error log copied");
+  });
+  document.getElementById("error-log-clear").addEventListener("click", function () {
+    window.hbErrors.clear();
+    renderErrorLog();
+    showToast("Error log cleared");
+  });
+
   // Saved as soon as you leave the box; refresh shows the new name.
   nameInput.addEventListener("change", function () {
     setMyName(nameInput.value);

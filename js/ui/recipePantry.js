@@ -13,12 +13,43 @@ function targetsFor(line) {
   return ingredientTargets(pantry.getAll(), line.dataset.ing);
 }
 
+// Each ingredient line keeps its list role; the tappable part is a button inside it
+// (a <li role="button"> hides the list from screen readers). Open state: data-open on the
+// line for the look, aria-expanded on its button for screen readers.
+function setOpen(line, open) {
+  line.dataset.open = open ? "true" : "false";
+  const btn = line.querySelector(".ing-btn");
+  if (btn) {
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+}
+
+function isOpen(line) {
+  return line.dataset.open === "true";
+}
+
+// Wrap the line's text in its button once (decorate runs again after each change).
+function buttonFor(line) {
+  let btn = line.querySelector(":scope > .ing-btn");
+  if (!btn) {
+    btn = document.createElement("span");
+    btn.className = "ing-btn";
+    btn.setAttribute("role", "button");
+    btn.tabIndex = 0;
+    while (line.firstChild) {
+      btn.appendChild(line.firstChild);
+    }
+    line.appendChild(btn);
+  }
+  return btn;
+}
+
 function closeChips() {
   for (const open of body.querySelectorAll(".ing-chips")) {
     const line = open.closest("li.ing");
     open.remove();
     if (line) {
-      line.setAttribute("aria-expanded", "false");
+      setOpen(line, false);
     }
   }
 }
@@ -61,7 +92,7 @@ function openChips(line) {
   box.className = "ing-chips";
   targets.forEach((target, index) => box.appendChild(chipGroup(target, index)));
   line.appendChild(box);
-  line.setAttribute("aria-expanded", "true");
+  setOpen(line, true);
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
@@ -98,9 +129,8 @@ export function decorateIngredients() {
   body.querySelectorAll(".ing-status, .ing-chips, .ing-hint").forEach((node) => node.remove());
   const lines = body.querySelectorAll("li.ing");
   for (const line of lines) {
-    line.tabIndex = 0;
-    line.setAttribute("role", "button");
-    line.setAttribute("aria-expanded", "false");
+    const btn = buttonFor(line);
+    setOpen(line, false);
     const targets = ingredientTargets(items, line.dataset.ing);
     for (const target of targets) {
       if (target.item && target.item.status !== "have") {
@@ -108,7 +138,7 @@ export function decorateIngredients() {
         status.className = "ing-status status-" + target.item.status;
         // "Salt: Low" when the line stands for more than one thing.
         status.textContent = (targets.length > 1 ? target.name + ": " : "") + STATUS_LABELS[target.item.status];
-        line.appendChild(status);
+        btn.appendChild(status);
       }
     }
   }
@@ -134,7 +164,7 @@ export function initRecipePantry(recipeBody) {
       choose(line, Number(chip.dataset.target), chip.dataset.status);
     } else if (event.target.closest(".ing-chips")) {
       return; // a tap beside the chips
-    } else if (line && line.getAttribute("aria-expanded") === "true") {
+    } else if (line && isOpen(line)) {
       closeChips();
     } else if (line) {
       openChips(line);
@@ -143,12 +173,13 @@ export function initRecipePantry(recipeBody) {
 
   // Laptop: Enter or Space on a focused line opens or closes it.
   body.addEventListener("keydown", function (event) {
-    const line = event.target;
-    if (!line.matches || !line.matches("li.ing") || (event.key !== "Enter" && event.key !== " ")) {
+    const btn = event.target.closest ? event.target.closest(".ing-btn") : null;
+    const line = btn ? btn.closest("li.ing") : null;
+    if (!line || event.target !== btn || (event.key !== "Enter" && event.key !== " ")) {
       return;
     }
     event.preventDefault();
-    if (line.getAttribute("aria-expanded") === "true") {
+    if (isOpen(line)) {
       closeChips();
     } else {
       openChips(line);

@@ -1,3 +1,4 @@
 test-screenshots/
 __pycache__/
 shots/
+tests/screenshots/

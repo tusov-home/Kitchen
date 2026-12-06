@@ -1148,7 +1148,7 @@ def test_pantry_while_cooking(p):
     expect(page.locator("#recipe-body .ing-chips")).to_have_count(0)
 
     # Keyboard: Enter opens a line and focuses its chip, Enter on a chip sets it
-    oil.focus()
+    oil.locator(".ing-btn").focus()  # the button inside the line (the line keeps its list role)
     page.keyboard.press("Enter")
     expect(oil.locator(".ing-chip.selected")).to_be_focused()
     page.keyboard.press("Tab")
@@ -1720,6 +1720,56 @@ def test_timers(p):
     print("timers: ok")
 
 
+def test_phone_standard_safety(p):
+    """mobile.md §4 and §7: a recipe form survives the app being closed, an open app hears about a
+    new version, and errors land in the local error log (made-up data only)."""
+    errors = []
+    ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
+    page = ctx.new_page()
+    watch_errors(page, errors)
+    page.goto(BASE + "#/new")
+    page.fill("#edit-text", "Test soup (made up)\n- 1 onion")
+    page.fill("#edit-tags", "quick")
+    page.reload()  # like Android closing the app in the background
+    expect(page.locator("#edit-draft-note")).to_be_visible()
+    expect(page.locator("#edit-text")).to_have_value("Test soup (made up)\n- 1 onion")
+    expect(page.locator("#edit-tags")).to_have_value("quick")
+    # Leaving with Back keeps it; the start screen offers to continue
+    page.goto(BASE + "#/")
+    page.reload()
+    expect(page.locator("#toast")).to_contain_text("is kept")
+    page.locator("#toast .toast-action").click()
+    expect(page.locator("#edit-text")).to_have_value("Test soup (made up)\n- 1 onion")
+    # Cancel throws it away
+    page.click("#cancel-edit")
+    page.goto(BASE + "#/new")
+    expect(page.locator("#edit-draft-note")).to_be_hidden()
+    expect(page.locator("#edit-text")).to_have_value("")
+    print("form draft: ok")
+
+    # A newer version on the server: the banner offers Reload (never reloads by itself)
+    page.goto(BASE + "#/")
+    ctx.route("**/js/version.js?t=*", lambda r: r.fulfill(body='export const APP_VERSION = "2099-01-01 a";\n', content_type="text/javascript"))
+    page.evaluate("async () => { const u = await import('/js/update.js'); await u.checkForUpdate(); }")
+    expect(page.locator("#update-banner")).to_be_visible()
+    expect(page.locator("#update-reload")).to_be_visible()
+    page.click("#update-hide")
+    expect(page.locator("#update-banner")).to_be_hidden()
+    print("update banner: ok")
+
+    # An unexpected error: banner, and Settings shows the local log
+    page.evaluate("() => { Promise.reject(new Error('made-up test error')); }")
+    expect(page.locator("#error-banner")).to_be_visible()
+    page.goto(BASE + "#/settings")
+    expect(page.locator("#error-log-status")).to_contain_text("1 error")
+    page.click("#error-log-clear")
+    expect(page.locator("#error-log-status")).to_have_text("Error log: empty.")
+    print("error log: ok")
+    errors[:] = [e for e in errors if "made-up test error" not in e]
+    assert not errors, errors
+    ctx.close()
+
+
 def main():
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", str(PORT)],
@@ -1745,6 +1795,7 @@ def main():
             test_pantry_categories(p, FakeSheet())
             test_site_missing(p)
             test_update_after_publish(p)
+            test_phone_standard_safety(p)
         print(f"all browser tests passed ({sheet.calls} sync calls)")
     finally:
         server.terminate()

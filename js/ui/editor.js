@@ -28,6 +28,62 @@ let titleIsAutomatic = true;
 let servingsIsAutomatic = true;
 let chosenKind = "meal";
 
+// ---------- draft (mobile.md §4: interruptions) ----------
+// Android may close the app in the background (a phone call, the camera). What was typed
+// here is kept on this device ("kitchen.draft.v1", one form, 7 days) and filled in again when
+// the same form opens: the address (#/new, #/r/…/edit) brings you straight back to it.
+// Save, Cancel and Delete throw it away; leaving with Back keeps it.
+const DRAFT_KEY = "kitchen.draft.v1";
+const DRAFT_DAYS = 7;
+const draftNote = document.getElementById("edit-draft-note");
+let startValues = null; // what the form opened with, for "Start empty"
+
+function draftId() {
+  return editingId ? "edit:" + editingId : copyOf ? "copy:" + copyOf : "new";
+}
+
+export function readDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    return d && Date.now() - Date.parse(d.at) < DRAFT_DAYS * 86400000 ? d : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export function discardDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch (e) {
+    // nothing kept
+  }
+}
+
+function formValues() {
+  return { text: textInput.value, title: titleInput.value, servings: servingsInput.value, tags: tagsInput.value, notes: notesInput.value, kind: chosenKind };
+}
+
+function fillForm(v) {
+  textInput.value = v.text;
+  titleInput.value = v.title;
+  servingsInput.value = v.servings;
+  tagsInput.value = v.tags;
+  notesInput.value = v.notes;
+  chooseKind(v.kind);
+}
+
+function keepDraft() {
+  const v = formValues();
+  if (startValues && JSON.stringify(v) === JSON.stringify(startValues)) {
+    return; // nothing changed yet
+  }
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: draftId(), route: location.hash, heading: heading.textContent, at: new Date().toISOString(), values: v }));
+  } catch (e) {
+    // storage full: no draft
+  }
+}
+
 function chooseKind(kind) {
   chosenKind = kind;
   for (const button of kindButtons) {
@@ -69,6 +125,14 @@ export function openEditor(id, copyFrom) {
   notesInput.value = start ? start.notes : "";
   deleteButton.hidden = !recipe;
   titleIsAutomatic = !start;
+  startValues = formValues();
+  const draft = readDraft();
+  draftNote.hidden = !(draft && draft.id === draftId());
+  if (!draftNote.hidden) {
+    fillForm(draft.values);
+    titleIsAutomatic = false;
+    servingsIsAutomatic = false;
+  }
   // The heading takes the focus, not the text box: the phone keyboard stays
   // closed until you tap, and on a laptop Tab goes to the text box.
   heading.focus();
@@ -84,6 +148,7 @@ export function saveFromEditor() {
 }
 
 function save(myName) {
+  discardDraft();
   const id = state.saveRecipe({
     id: editingId,
     title: titleInput.value,
@@ -106,6 +171,7 @@ function save(myName) {
 }
 
 export function cancelEditor() {
+  discardDraft();
   goBack(editingId ? "#/r/" + encodeURIComponent(editingId) : "#/");
 }
 
@@ -142,6 +208,17 @@ export function initEditor() {
     servingsIsAutomatic = servingsInput.value === "";
   });
 
+  form.addEventListener("input", keepDraft);
+  form.addEventListener("click", function (event) {
+    if (event.target.closest("#edit-kind")) {
+      keepDraft();
+    }
+  });
+  document.getElementById("edit-draft-discard").addEventListener("click", function () {
+    discardDraft();
+    fillForm(startValues);
+    draftNote.hidden = true;
+  });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     saveFromEditor();
@@ -155,6 +232,7 @@ export function initEditor() {
     const id = editingId;
     ask("Delete \"" + titleInput.value + "\"? This also removes it from the other phone.", "Delete", true).then(function (yes) {
       if (yes) {
+        discardDraft();
         state.deleteRecipe(id);
         showToast("Recipe deleted");
         go("#/", true);

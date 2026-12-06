@@ -1,0 +1,85 @@
+{
+  "app": "Kitchen",
+  "root": "..",
+  "start": "#/",
+  "wait_gone": "#splash",
+  "block": [
+    "https://script.google.com/**"
+  ],
+  "pages": {
+    "recipes": "#/",
+    "meals": "#/meals",
+    "recipe": "#/r/test-miso",
+    "edit": "#/r/test-miso/edit",
+    "plan": "#/plan",
+    "shopping": "#/shopping",
+    "pantry": "#/pantry",
+    "settings": "#/settings"
+  },
+  "setup": [
+    {
+      "js": "() => { if (!localStorage.getItem('kitchen.settings.v1')) localStorage.setItem('kitchen.settings.v1', JSON.stringify({ syncUrl: '', lastSync: 0, myName: 'Kadi' })); }"
+    },
+    {
+      "reload": true,
+      "wait": 600
+    },
+    {
+      "js": "async () => { const s = await import('/js/state.js'); s.saveRecipe({ id: 'test-miso', title: 'Miso aubergine (made up)', owner: 'Kadi', tags: ['quick'], text: '# Miso aubergine\\n\\nServes 2\\n\\n## Ingredients\\n- 2 aubergines\\n- 2 tbsp white miso\\n- 200 g soba noodles\\n\\n## Method\\n1. Roast the aubergines for 20 minutes.\\n2. Brush with miso and grill.' }); s.saveRecipe({ id: 'test-sauce', kind: 'sauce', title: 'Green sauce (made up)', owner: 'Kadi', text: '- 1 bunch parsley\\n- 3 tbsp oil' }); const p = await import('/js/pantryState.js'); p.addStaples(); const plan = await import('/js/planState.js'); plan.addMeal('test-miso', 1); const sh = await import('/js/shoppingState.js'); sh.addRecipes([s.getRecipe('test-miso')], 'new', 1); }",
+      "wait": 400
+    }
+  ],
+  "dialogs": [
+    {
+      "name": "shortcuts",
+      "page": "recipes",
+      "open": [
+        {
+          "key": "?"
+        }
+      ]
+    },
+    {
+      "name": "pantry-categories",
+      "page": "pantry",
+      "open": [
+        {
+          "key": "c"
+        }
+      ]
+    }
+  ],
+  "typing": [
+    {
+      "name": "Edit: tags",
+      "page": "edit",
+      "field": "#edit-tags",
+      "bars": [
+        "#list-dock",
+        "#shop-dock",
+        "#plan-dock",
+        "#pantry-dock",
+        "#recipe-dock"
+      ],
+      "bars_back": false
+    },
+    {
+      "name": "Pantry: add or search (field in the dock)",
+      "page": "pantry",
+      "field": "#pantry-add-input",
+      "bars": [
+        "#list-dock",
+        "#shop-dock",
+        "#plan-dock",
+        "#pantry-dock",
+        "#recipe-dock"
+      ],
+      "bars_back": false
+    }
+  ],
+  "error_banner": "#error-banner",
+  "offline": {
+    "page": "recipes",
+    "text": "Meals"
+  }
+}

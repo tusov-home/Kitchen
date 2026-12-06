@@ -114,7 +114,8 @@ Sync status dot: green = synced, amber = offline (will sync later), red = sync p
 
 - Recipes are stored on each device (browser storage) and, with sync, in your own Google Sheet.
 - **The web app link works like a password:** anyone who has it can read and change the recipes. Keep it between yourselves; it is never stored in this repository.
-- Nothing else is sent anywhere. No tracking, no analytics.
+- Nothing else is sent anywhere. No tracking, no analytics. A **content security policy** in `index.html` lets the page talk only to itself and Google Apps Script.
+- **Error log** (`kitchen.errors.v1`, last 20) and the **recipe form draft** (`kitchen.draft.v1`, 7 days) stay on the device and are never synced; the error log can be copied or cleared in Settings → Privacy.
 - Deleted recipes leave a small marker for 90 days so the deletion reaches every phone; then the Sheet removes it.
 - To delete everything: delete the recipes in the app and delete the Sheet in Google Drive.
 
@@ -131,6 +132,9 @@ backgrounds/          the blurred nature scenes behind the glass, light and dark
 tools/make_backgrounds.py  paints those scenes with code (needs Python, not used by the app)
 tools/make_icons.py   draws the app icons: a pot in rice paper on charred black
 js/pwa.js             registers the service worker, shows the Install button
+js/update.js          "A new version is ready · Reload" when a newer version is published
+js/errors.js          safety net (plain script, loads first): catches errors, local error log, banner
+js/lib/versions.js    comparing app versions (date + letter and MAJOR.MINOR.PATCH)
 css/style.css         the look (colour tokens, light + dark)
 js/main.js            starts the app, wires modules together, shows the right screen
 js/version.js         APP_VERSION, bumped with every change
@@ -184,6 +188,7 @@ tests/                unit tests and browser tests (made-up recipes only)
 ```
 node --test tests/*.test.mjs     # pure helpers + Code.gs against a fake Sheet
 python tests/app_test.py         # browser: Android phone + laptop with keyboard, fake Sheet
+python3 ../app-standards/tests/phone_checks.py tests/phone.config.json   # shared phone checks (clone tusov-home/app-standards next to this folder)
 ```
 
 ## Credits

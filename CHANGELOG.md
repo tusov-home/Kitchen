@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-06 a
+Brought up to the shared phone standard (`mobile.md`), checked by the new shared phone checks (54/54).
+- **Bigger tap areas:** page icons, the logo, Edit and Copy on a recipe, servings − / +, pantry filters and Have / Low / Out, Meal / Sauce switch, Ingredients / Method buttons, pantry category arrows and the tags line are all at least 44 px. **Ingredient lines** in a recipe are now full 44 px rows (easier to tap with wet fingers).
+- **Easier to read:** the muted grey text is a little stronger in light and dark mode (it was below the contrast minimum); the badge numbers on the page icons are 12 px.
+- **Screen readers:** ingredient lines stay a proper list, with a button inside each line.
+- **Safe areas:** the top bar stays clear of the status bar and notch.
+- **Safety net:** if something breaks, a banner says "Something went wrong. Your recipes are safe." with Reload; a short note goes into a local error log (Settings → Privacy: copy or clear).
+- **Content security policy:** the page may only load its own files and talk to Google Apps Script.
+- **Recipe form survives the app being closed:** what you typed is kept on the phone; Kitchen reopens the form with it filled in, or offers "Continue" on the start screen. Save, Cancel and Delete throw it away.
+- **Update banner:** an open app now says "A new version is ready · Reload" when a newer version is published (it never reloads by itself).
+
 ## 2026-12-03 a
 - Pantry: Low and Out rows get a small basket button that puts just that item on the shopping list; once it's there, the basket turns into a tick. Restock still adds all the rest at once.
 

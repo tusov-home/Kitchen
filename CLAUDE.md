@@ -44,6 +44,12 @@ Three layers, nothing copied:
      fake Sheet, offline, site answering 404). Run it twice for flakiness.
    - For layout changes, take screenshots (dark and light, widths 340,
      360, 412 px) and look at them. No sideways scrolling allowed.
+   - For anything visible, the **shared phone checks** (tap sizes, text
+     size, widths, landscape, 200 % text, typing, CSP, error banner,
+     offline, axe): clone `tusov-home/app-standards` next to this repo
+     once, then `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`.
+     New page or dialog? Add it to the config. Screenshots land in
+     `tests/screenshots/` (not committed).
 5. **Update the README** (features, shortcuts, files list) when behaviour
    or files change.
 6. Tõnis has given standing permission: commit and push to `main` without
