@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 a
+- **Background with depth:** the nature scene behind the app drifts slowly as you swipe between pages and scroll, as if it were far away on the horizon and travelling with you. It follows the finger while you pull a page and glides into place after. Off when the phone asks for reduced motion.
+
 ## 2026-12-06 b
 - **Start screen once a day:** the steaming pot greets for 2 seconds on the first opening of the day; later openings go straight in (the app is ready in about 0,1 s).
 - New **speed checks** (shared phone checks): start, layout jumps, every page and the common taps measured on a phone slowed down 4×, also with two years of made-up recipes, pantry and saved plans (`tests/bigdata.js`). Everything answers within 90 ms.

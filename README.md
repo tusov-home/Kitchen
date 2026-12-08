@@ -174,6 +174,8 @@ js/lib/savedPlans.js  pure helpers: naming, saving and re-adding a saved plan
 js/ui/editor.js       add/edit form
 js/ui/settings.js     settings page: your name, sync, backup, privacy
 js/ui/screenAwake.js  keeps the phone screen on while a recipe is open or a timer runs
+js/ui/parallax.js     lets the background scene drift with page swipes and scrolling
+js/lib/parallax.js    where the scene sits (page, finger pull, scroll), tested
 js/ui/timers.js       tappable times in recipes, the timer chips, the chime
 js/timerState.js      the timers on this phone (saved, not synced)
 js/lib/timers.js      finding times in text, timer names, the clock

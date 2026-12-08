@@ -16,7 +16,7 @@ scene. Quiet, warm, no clutter.
 - Materials: frosted glass panels (`--glass`, `backdrop-filter`) over a
   blurred nature scene (`backgrounds/`, painted by
   `tools/make_backgrounds.py`: forest lake at dusk for dark, birch meadow
-  for light) with a thin veil and a little grain (`body::before/::after`). Blur only on panels over the page (rows, top
+  for light) with a thin veil and a little grain (`#scene`, `body::after`). The scene is drawn 16 % larger and drifts slowly with page swipes and scrolling (`js/ui/parallax.js`, maths in `js/lib/parallax.js`), like a far horizon travelling with you; off with reduced motion. Blur only on panels over the page (rows, top
   bar, bottom bars). Sheets are floating frosted cards (since 2026-11-27 b):
   `--card-gap` on every side, rounded all round, handle on top,
   `--sheet-glass` (a recipe uses the near-solid `--sheet-solid`, as it lies

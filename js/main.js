@@ -27,6 +27,7 @@ import { initTabs, renderTabs, setSheetOwner, goToTab, stepTab, onRecipeSwipe, c
 import { pantry, pantrySections } from "./pantryState.js";
 import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
 import { initPantrySections, openSections } from "./ui/pantrySections.js";
+import { initParallax } from "./ui/parallax.js";
 import { decorateIngredients } from "./ui/recipePantry.js";
 import { savedPlans } from "./savedPlansState.js";
 
@@ -371,6 +372,7 @@ initSettings();
 initShopping();
 initPantry(onPantrySearch);
 initPantrySections();
+initParallax();
 initTabs(() => current.screen, { close: closeSheet, landsHome: sheetLandsHome });
 renderCartCount();
 renderPantryBadge();
