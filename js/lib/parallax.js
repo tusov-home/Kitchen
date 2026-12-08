@@ -28,6 +28,25 @@ export function sceneOffset({ pageIndex, pageCount, dragPx = 0, scrollPx = 0, wi
   return { x: round(x), y: round(y) };
 }
 
+// The vines on the Meals / Sauces / search sheet: closer than the scene, so
+// they follow the scroll a little more. The picture (540 × 960) is drawn
+// taller than the sheet by VINE_SLACK, so it can rise without a gap below.
+export const VINE_ASPECT = 540 / 960;
+export const VINE_SLACK = 0.18;
+export const VINE_FOLLOW = 0.12;
+
+// width, height: the sheet's size; scrollPx: how far its list is scrolled.
+// Returns the picture's drawn size and how far it has risen (y ≤ 0).
+export function vineLayout({ width, height, scrollPx = 0 }) {
+  const slack = height * VINE_SLACK;
+  // Cover the sheet plus the slack, keeping the picture's shape.
+  const drawH = Math.max(height + slack, width / VINE_ASPECT);
+  const drawW = drawH * VINE_ASPECT;
+  // 0 - … rather than -…, so the top is 0, not -0.
+  const y = 0 - clamp(Math.max(scrollPx, 0) * VINE_FOLLOW, 0, drawH - height);
+  return { width: round(drawW), height: round(drawH), y: round(y) };
+}
+
 function clamp(value, low, high) {
   return Math.min(Math.max(value, low), high);
 }

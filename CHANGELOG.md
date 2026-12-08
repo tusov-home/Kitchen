@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 d
+- The vines behind Meals, Sauces and search now rise slowly as you scroll the list, a little faster than the far-off scene, so they feel closer.
+
 ## 2026-12-08 c
 - Background drift is about 2,5× stronger: each page step moves the scene about 35 px, and scrolling lifts it faster (it was too faint to notice behind the blur).
 

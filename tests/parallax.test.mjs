@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sceneOffset } from "../js/lib/parallax.js";
+import { sceneOffset, vineLayout } from "../js/lib/parallax.js";
 
 const phone = { pageCount: 4, width: 400, height: 800 };
 
@@ -26,4 +26,21 @@ test("never moves so far that an edge would show", () => {
   const far = sceneOffset({ ...phone, pageIndex: 0, dragPx: 99999, scrollPx: 99999 });
   assert.equal(far.x, 64); // room = 400 × 0.16
   assert.equal(far.y, -128);
+});
+
+test("vines: drawn taller than the sheet, rising slowly with the list", () => {
+  // sheet 380 × 700: slack 126 → drawn 826 tall, 464.6 wide (540:960)
+  const top = vineLayout({ width: 380, height: 700 });
+  assert.equal(top.height, 826);
+  assert.equal(top.width, 464.6);
+  assert.equal(top.y, 0);
+  assert.equal(vineLayout({ width: 380, height: 700, scrollPx: 500 }).y, -60);
+  // never rises so far that a gap shows below
+  assert.equal(vineLayout({ width: 380, height: 700, scrollPx: 99999 }).y, -126);
+});
+
+test("vines on a wide sheet still cover its width", () => {
+  const wide = vineLayout({ width: 640, height: 600 });
+  assert.ok(wide.width >= 640);
+  assert.ok(wide.height >= 600 * 1.18);
 });
