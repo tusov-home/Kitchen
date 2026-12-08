@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 b
+- Fix: the background scene could vanish on the phone after the last update. It now lies in the page's own layer stack, so it can't slip behind the page colour.
+
 ## 2026-12-08 a
 - **Background with depth:** the nature scene behind the app drifts slowly as you swipe between pages and scroll, as if it were far away on the horizon and travelling with you. It follows the finger while you pull a page and glides into place after. Off when the phone asks for reduced motion.
 

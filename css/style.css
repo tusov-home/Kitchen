@@ -1365,6 +1365,14 @@ html {
   transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* The scene lies behind the page inside the body's own layer stack, never
+   behind the html background (on some phones a moving layer with a
+   negative z-index slipped under it and vanished). */
+body {
+  position: relative;
+  z-index: 0;
+}
+
 .scene.following {
   transition: none;
 }
