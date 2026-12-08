@@ -3,12 +3,12 @@
 // Pure: no DOM, numbers in, numbers out (pixels).
 
 // How far the scene moves for one page step, as a share of the screen width.
-export const PAGE_SHIFT = 0.035;
+export const PAGE_SHIFT = 0.09;
 // How much of the scroll distance the scene follows (far away = slow).
-export const SCROLL_FOLLOW = 0.06;
+export const SCROLL_FOLLOW = 0.15;
 // The scene is drawn this much larger than the screen, so it never shows
 // an edge while it drifts.
-export const SCENE_SCALE = 1.16;
+export const SCENE_SCALE = 1.32;
 
 // pageIndex: 0 … pageCount-1 (Recipes, Shopping, Pantry, Settings).
 // dragPx: how far the finger is pulling the page sideways right now.

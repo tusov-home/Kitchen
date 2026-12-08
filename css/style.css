@@ -1359,7 +1359,7 @@ html {
   background:
     linear-gradient(var(--scene-veil), var(--scene-veil)),
     var(--bg) var(--scene) center / cover no-repeat;
-  transform: scale(1.16);
+  transform: scale(1.32);
   will-change: transform;
   /* Glides after the page; follows the finger directly while dragging */
   transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 c
+- Background drift is about 2,5× stronger: each page step moves the scene about 35 px, and scrolling lifts it faster (it was too faint to notice behind the blur).
+
 ## 2026-12-08 b
 - Fix: the background scene could vanish on the phone after the last update. It now lies in the page's own layer stack, so it can't slip behind the page colour.
 
