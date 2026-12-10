@@ -35,6 +35,11 @@ export function initUpdateCheck() {
       checkForUpdate();
     }
   });
-  setInterval(checkForUpdate, CHECK_EVERY);
+  // Only while the app is on screen: nothing is fetched while the tablet is locked.
+  setInterval(function () {
+    if (document.visibilityState === "visible") {
+      checkForUpdate();
+    }
+  }, CHECK_EVERY);
   setTimeout(checkForUpdate, 3000);
 }

@@ -1815,6 +1815,16 @@ def test_kitchen_tablet(p):
     steps.nth(1).locator(".time-link").click()
     expect(steps.nth(1)).not_to_have_class(re.compile("step-done"))
     expect(page.locator("#timer-strip")).to_be_visible()
+    # Locked tablet: the countdown stops drawing; unlocked, it catches up at once
+    clock = page.locator("#timer-strip .timer-time").first
+    page.evaluate("""() => { Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => 'hidden'});
+                            document.dispatchEvent(new Event('visibilitychange')); }""")
+    frozen = clock.text_content()
+    page.wait_for_timeout(2300)
+    assert clock.text_content() == frozen, (frozen, clock.text_content())
+    page.evaluate("""() => { Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => 'visible'});
+                            document.dispatchEvent(new Event('visibilitychange')); }""")
+    assert clock.text_content() != frozen
     # Keyboard too
     steps.nth(2).focus()
     page.keyboard.press("Enter")

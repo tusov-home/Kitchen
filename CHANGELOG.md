@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-10 c
+- **Battery while locked:** the timer sound player is paused whenever no timer runs or the screen is off (an idle one can keep the audio hardware awake), the countdown stops redrawing while the app is hidden, and the 30-minute update check only runs while the app is on screen. Coming back catches up at once, as before.
+
 ## 2026-12-10 b
 - **Light look feels snappier:** sheets and pages appear with a short 0,14 s movement instead of a 0,3 s glide, and closing a sheet takes 0,1 s (the full look keeps its slower glide).
 - Opening and closing screens measures the layout less often, so slow tablets have a little less work before anything moves.

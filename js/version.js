@@ -1,2 +1,2 @@
 // Bump with every delivered change. Format: date + increasing letter.
-export const APP_VERSION = "2026-12-10 b";
+export const APP_VERSION = "2026-12-10 c";

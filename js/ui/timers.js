@@ -120,10 +120,16 @@ export function renderTimers() {
   const running = list.some((timer) => timer.state === "running");
   const anyRinging = list.some((timer) => timer.state === "ringing");
   keepScreenOn("timers", running || anyRinging);
-  // Count down while something runs
-  if (running && !ticking) {
+  // Sound stays switched on only while it may be needed, and the screen is on:
+  // an idle sound player can keep a phone's audio hardware awake (battery).
+  const awake = document.visibilityState === "visible";
+  setSoundAwake(awake && (running || anyRinging));
+  // Count down while something runs and you can see it (hidden: the clock
+  // keeps going anyway, and coming back catches up at once)
+  const counting = running && awake;
+  if (counting && !ticking) {
     ticking = setInterval(tick, 250);
-  } else if (!running && ticking) {
+  } else if (!counting && ticking) {
     clearInterval(ticking);
     ticking = null;
   }
@@ -157,6 +163,18 @@ function prepareSound() {
     }
   } catch {
     audio = null; // no sound here; vibration still works
+  }
+}
+
+// Pauses or wakes the sound player (it keeps its permission to play).
+function setSoundAwake(on) {
+  if (!audio) {
+    return;
+  }
+  if (on && audio.state === "suspended") {
+    audio.resume().catch(function () {});
+  } else if (!on && audio.state === "running") {
+    audio.suspend().catch(function () {});
   }
 }
 
@@ -221,11 +239,14 @@ export function initTimers() {
   });
   timers.onChange(renderTimers);
   // Back from another app: catch up at once (the clock kept going).
+  // Locked or in the background: stop counting and pause the sound player.
+  // Back: catch up at once (the clock kept going) and carry on.
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") {
       timers.checkFinished();
       tick();
     }
+    renderTimers();
   });
   timers.checkFinished();
   renderTimers();
