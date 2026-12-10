@@ -11,6 +11,7 @@ import {
   cookedNote,
 } from "../js/lib/recipes.js";
 import { renderMarkdown } from "../js/lib/markdown.js";
+import { wantsLightLook } from "../js/lib/lightLook.js";
 
 test("title comes from the first non-empty line, without markdown", () => {
   assert.equal(titleFromText("\n\n# **Miso Aubergine**\nServes 2"), "Miso Aubergine");
@@ -251,4 +252,14 @@ test("markdown adds total amounts to method steps, at the same scale", () => {
   assert.match(html, /Cook the noodles <span class="amount-hint">\(400 g\)<\/span>\./);
   // the ingredients list itself gets no brackets
   assert.doesNotMatch(html, /soba noodles <span class="amount-hint">/);
+});
+
+test("light look: older tablets automatically, Settings can override", () => {
+  assert.equal(wantsLightLook({ memoryGb: 2, cores: 8 }), true);   // Lenovo Tab M8 (2–3 GB)
+  assert.equal(wantsLightLook({ memoryGb: 8, cores: 4 }), true);   // few cores
+  assert.equal(wantsLightLook({ memoryGb: 8, cores: 8 }), false);  // Pixel 7
+  assert.equal(wantsLightLook({ cores: 8 }), false);               // Safari: no memory figure
+  assert.equal(wantsLightLook({}), false);
+  assert.equal(wantsLightLook({ choice: "full", memoryGb: 2, cores: 4 }), false);
+  assert.equal(wantsLightLook({ choice: "light", memoryGb: 8, cores: 8 }), true);
 });

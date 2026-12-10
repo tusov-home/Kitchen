@@ -28,6 +28,7 @@ import { pantry, pantrySections } from "./pantryState.js";
 import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
 import { initPantrySections, openSections } from "./ui/pantrySections.js";
 import { initParallax } from "./ui/parallax.js";
+import { applyLightLook } from "./ui/lightLook.js";
 import { decorateIngredients } from "./ui/recipePantry.js";
 import { savedPlans } from "./savedPlansState.js";
 
@@ -373,6 +374,7 @@ initShopping();
 initPantry(onPantrySearch);
 initPantrySections();
 initParallax();
+applyLightLook(); // no blur on older tablets (or as chosen in Settings)
 initTabs(() => current.screen, { close: closeSheet, landsHome: sheetLandsHome });
 renderCartCount();
 renderPantryBadge();

@@ -7,6 +7,11 @@ const scene = document.getElementById("scene");
 const browse = document.getElementById("view-browse");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// Still picture with reduced motion, or with the light look (older tablets).
+function stayStill() {
+  return reduceMotion.matches || document.documentElement.classList.contains("light-look");
+}
+
 let pageIndex = 0;
 let pageCount = 4;
 let dragPx = 0;
@@ -28,7 +33,7 @@ function queue() {
 }
 
 function place() {
-  if (reduceMotion.matches) {
+  if (stayStill()) {
     scene.style.transform = "";
     return;
   }
@@ -60,7 +65,7 @@ function placeVine() {
   if (browse.hidden) {
     return;
   }
-  if (reduceMotion.matches) {
+  if (stayStill()) {
     browse.style.backgroundSize = "";
     browse.style.backgroundPosition = "";
     return;

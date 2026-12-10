@@ -5,6 +5,7 @@ import * as storage from "../storage.js";
 import * as sync from "../sync.js";
 import { showToast } from "./toast.js";
 import { getMyName, setMyName } from "./name.js";
+import { getLookChoice, isLightLook, setLookChoice } from "./lightLook.js";
 
 const urlInput = document.getElementById("sync-url");
 const saveButton = document.getElementById("sync-save");
@@ -13,12 +14,22 @@ const statusText = document.getElementById("settings-sync-status");
 const exportButton = document.getElementById("export-file");
 const importInput = document.getElementById("import-file");
 const nameInput = document.getElementById("my-name");
+const lookSelect = document.getElementById("look-choice");
+const lookStatus = document.getElementById("look-status");
+
+function renderLook() {
+  lookSelect.value = getLookChoice();
+  lookStatus.textContent = lookSelect.value === "auto"
+    ? "This device gets the " + (isLightLook() ? "light look." : "frosted glass.")
+    : "";
+}
 
 // Fills in the page each time it's shown.
 export function renderSettings() {
   document.title = "Settings · Kitchen";
   urlInput.value = storage.loadSettings().syncUrl;
   nameInput.value = getMyName();
+  renderLook();
   renderErrorLog();
 }
 
@@ -48,6 +59,11 @@ export function initSettings() {
     window.hbErrors.clear();
     renderErrorLog();
     showToast("Error log cleared");
+  });
+
+  lookSelect.addEventListener("change", function () {
+    setLookChoice(lookSelect.value);
+    renderLook();
   });
 
   // Saved as soon as you leave the box; refresh shows the new name.

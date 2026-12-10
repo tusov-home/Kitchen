@@ -8,6 +8,7 @@ import { bodyWithoutTitle, canEdit } from "../lib/recipes.js";
 import { renderMarkdown } from "../lib/markdown.js";
 import { formatAmount } from "../lib/scale.js";
 import { renderJump } from "./recipeJump.js";
+import { initRecipeSteps, markableSteps } from "./recipeSteps.js";
 import { decorateIngredients, initRecipePantry } from "./recipePantry.js";
 import { nextRecipeId } from "./recipeQueue.js";
 import { slideInNext } from "./tabs.js";
@@ -48,6 +49,7 @@ function renderBody(recipe) {
     : "Amounts × " + formatAmount(factor) + ", as in the cooking plan";
   body.innerHTML = renderMarkdown(bodyWithoutTitle(recipe.text, recipe.title), { scale: factor });
   linkTimes(body); // "20 min" becomes a button that starts a timer
+  markableSteps(body); // tap a step to mark it done
   renderJump(body);
   decorateIngredients(); // tap an ingredient to mark it low in the pantry
 }
@@ -180,6 +182,7 @@ export function swipeRecipe(direction) {
 
 export function initRecipe() {
   initRecipePantry(body);
+  initRecipeSteps(body);
   body.addEventListener("click", function (event) {
     const time = event.target.closest(".time-link");
     if (time) {

@@ -18,6 +18,7 @@ Kitchen lives in the `tusov-home` organization so it has its own web address. Pa
 - **Timers:** times in a recipe ("20 min", "1 hour 30 minutes", "10–12 minutes") are underlined; tap one to start a timer, named after its step ("Roast"). Several can run at once, as chips above the bottom bar on every page: tap the clock to pause or go on, the name to open the recipe, × to stop. When time is up the chip turns green, chimes and vibrates until you tap **Done** (or press X). Timers stay on the phone that started them and survive a reload. If the app is in the background, the alarm comes when you return to it.
 - **Start screen:** the steaming pot greets on the first opening of the day; later openings go straight in.
 - **Screen stays on** while a recipe is open (Chrome on Android, Edge and Chrome on Windows), so it doesn't go dark mid-cooking. Closing the recipe lets it dim as usual.
+- **Kitchen tablet:** on a tablet the recipe text is bigger, to read from arm's length. Tap a method step to fade it out once it's done (tap again to undo). Older devices (2 GB memory, or 4 cores or fewer) get the **light look**: no frosted-glass blur and a still background, so scrolling stays smooth. **Settings → Look** chooses Automatic, Frosted glass or Light.
 - **Find it again:** type in the search bar at the bottom of the recipes page (name, tag or ingredient); the results open in a sheet on top while you type. Matching recipes come first, then matching **pantry** items, each with its Have / Low / Out button, so you can mark something running low without scrolling the whole pantry. Empty the box, or close the sheet, to go back.
 - **Everything opens the same way:** Meals, Sauces & condiments, search results, the cooking plan and a recipe all open as sheets on top of the recipes page. Close any of them by pulling down from the top, tapping above it, phone Back, or Esc on the laptop. A recipe opened from a list or the plan closes back to that list or plan.
 - **Cook it:** open the recipe. Ticking it as cooked in the plan's review adds the date to the notes; **Edit** lets you change anything and add notes ("less chilli next time").
@@ -174,6 +175,9 @@ js/lib/savedPlans.js  pure helpers: naming, saving and re-adding a saved plan
 js/ui/editor.js       add/edit form
 js/ui/settings.js     settings page: your name, sync, backup, privacy
 js/ui/screenAwake.js  keeps the phone screen on while a recipe is open or a timer runs
+js/ui/recipeSteps.js  method steps you can tap to mark done
+js/ui/lightLook.js    switches the light look (no blur) on this device
+js/lib/lightLook.js   decides who gets the light look (memory, cores, Settings), tested
 js/ui/parallax.js     lets the background scene drift with page swipes and scrolling
 js/lib/parallax.js    where the scene sits (page, finger pull, scroll), tested
 js/ui/timers.js       tappable times in recipes, the timer chips, the chime

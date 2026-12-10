@@ -222,6 +222,13 @@
     <h3>This phone</h3>
     <label for="my-name">Your name <span class="hint">marks your recipes — keep it the same, or you'll lose editing rights to your recipes</span></label>
     <input id="my-name" type="text" autocomplete="given-name" placeholder="e.g. Tõnis">
+    <label for="look-choice">Look <span class="hint">the light look leaves out the frosted glass, so older tablets scroll smoothly</span></label>
+    <select id="look-choice">
+      <option value="auto">Automatic</option>
+      <option value="full">Frosted glass</option>
+      <option value="light">Light (faster)</option>
+    </select>
+    <p id="look-status" class="hint" role="status"></p>
 
     <h3>Sync with Google Sheet</h3>
     <p class="hint">Paste the web app link from your Apps Script (see the README for the 10-minute setup). Use the same link on every phone.</p>

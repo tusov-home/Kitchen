@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10 a
+For the kitchen tablet (Lenovo Tab M8):
+- **Bigger recipe text on tablets:** on a touch screen at least 560 px each way, the recipe text is larger with more room between steps, so it reads from arm's length on the counter. Phones and the laptop are unchanged.
+- **Tick off steps:** tap a method step (or Tab to it and press Enter) to fade it out and find your place again; tap again to undo. Timer buttons in a step still start a timer. Nothing is saved.
+- **Light look for older devices:** with 2 GB memory or 4 cores or fewer (the Tab M8), the frosted-glass blur, grain and moving background are switched off and the glass becomes nearly solid, so scrolling stays smooth. **Settings → Look** can force it either way.
+
 ## 2026-12-08 d
 - The vines behind Meals, Sauces and search now rise slowly as you scroll the list, a little faster than the far-off scene, so they feel closer.
 

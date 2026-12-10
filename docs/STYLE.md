@@ -16,7 +16,7 @@ scene. Quiet, warm, no clutter.
 - Materials: frosted glass panels (`--glass`, `backdrop-filter`) over a
   blurred nature scene (`backgrounds/`, painted by
   `tools/make_backgrounds.py`: forest lake at dusk for dark, birch meadow
-  for light) with a thin veil and a little grain (`#scene`, `body::after`). The scene is drawn 32 % larger and drifts slowly with page swipes and scrolling (`js/ui/parallax.js`, maths in `js/lib/parallax.js`), like a far horizon travelling with you; the browse sheet's vines rise a little faster with its scroll (`vineLayout`), as they are closer. Off with reduced motion. Blur only on panels over the page (rows, top
+  for light) with a thin veil and a little grain (`#scene`, `body::after`). The scene is drawn 32 % larger and drifts slowly with page swipes and scrolling (`js/ui/parallax.js`, maths in `js/lib/parallax.js`), like a far horizon travelling with you; the browse sheet's vines rise a little faster with its scroll (`vineLayout`), as they are closer. Off with reduced motion. **Light look** (since 2026-12-10 a, `html.light-look`, `js/lib/lightLook.js`): on devices with ≤ 2 GB memory or ≤ 4 cores, or chosen in Settings, there is no blur, no grain and no drift; glass and sheets become nearly solid `--surface`. Tablets (touch, ≥ 560 px each way) get larger recipe text. Blur only on panels over the page (rows, top
   bar, bottom bars). Sheets are floating frosted cards (since 2026-11-27 b):
   `--card-gap` on every side, rounded all round, handle on top,
   `--sheet-glass` (a recipe uses the near-solid `--sheet-solid`, as it lies
