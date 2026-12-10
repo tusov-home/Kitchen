@@ -2869,3 +2869,38 @@ html.light-look .topbar {
 html.light-look body::after {
   display: none;
 }
+
+/* Light look: quick movements. The slow tablet first needs a moment to draw
+   the new screen; a short, small movement after that feels snappier than a
+   long glide. Same order as the normal ones above. */
+/* (Reduced motion still wins: nothing moves at all.) */
+@media (prefers-reduced-motion: no-preference) {
+  html.light-look .view.slide-from-right,
+  html.light-look .view.slide-from-left {
+    animation-duration: 0.14s;
+  }
+
+  @keyframes sheet-up-quick {
+    from { transform: translate3d(0, 3%, 0); opacity: 0; }
+  }
+
+  html.light-look .view.sheet-opening,
+  html.light-look body:has(#view-recipe.sheet-opening) #recipe-dock,
+  html.light-look body:has(#view-plan.sheet-opening) #plan-dock {
+    animation: sheet-up-quick 0.14s ease-out both;
+  }
+
+  html.light-look body.shade-in .recipe-backdrop {
+    animation-duration: 0.12s;
+  }
+
+  html.light-look .view.sheet-closing,
+  html.light-look body:has(#view-recipe.sheet-closing) #recipe-dock,
+  html.light-look body:has(#view-plan.sheet-closing) #plan-dock {
+    transition-duration: 0.1s;
+  }
+
+  html.light-look body.shade-out .recipe-backdrop {
+    transition-duration: 0.1s;
+  }
+}

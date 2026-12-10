@@ -50,8 +50,8 @@ function renderBody(recipe) {
   body.innerHTML = renderMarkdown(bodyWithoutTitle(recipe.text, recipe.title), { scale: factor });
   linkTimes(body); // "20 min" becomes a button that starts a timer
   markableSteps(body); // tap a step to mark it done
-  renderJump(body);
   decorateIngredients(); // tap an ingredient to mark it low in the pantry
+  renderJump(body); // last: it measures where the parts are, so the text must be finished
 }
 
 // Returns false if the recipe doesn't exist (e.g. deleted on the other phone).

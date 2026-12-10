@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10 b
+- **Light look feels snappier:** sheets and pages appear with a short 0,14 s movement instead of a 0,3 s glide, and closing a sheet takes 0,1 s (the full look keeps its slower glide).
+- Opening and closing screens measures the layout less often, so slow tablets have a little less work before anything moves.
+
 ## 2026-12-10 a
 For the kitchen tablet (Lenovo Tab M8):
 - **Bigger recipe text on tablets:** on a touch screen at least 560 px each way, the recipe text is larger with more room between steps, so it reads from arm's length on the counter. Phones and the laptop are unchanged.

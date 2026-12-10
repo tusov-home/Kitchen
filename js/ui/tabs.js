@@ -3,6 +3,7 @@
 import { go, goBack, closeToList } from "./router.js";
 import * as storage from "../storage.js";
 import { setScenePage, setSceneDrag, releaseSceneDrag } from "./parallax.js";
+import { isLightLook } from "./lightLook.js";
 
 export const TABS = [
   { id: "list", screens: ["list"], hash: () => "#/" },
@@ -216,7 +217,11 @@ function syncDock(view) {
   if (!dock) {
     return;
   }
-  dock.style.transformOrigin = "50% " + (view.offsetTop + view.offsetHeight / 2 - dock.offsetTop) + "px";
+  // Reading the sizes makes the browser work out the layout there and then;
+  // a hidden sheet has nothing to turn, so skip it.
+  if (!view.hidden) {
+    dock.style.transformOrigin = "50% " + (view.offsetTop + view.offsetHeight / 2 - dock.offsetTop) + "px";
+  }
   dock.style.transition = view.style.transition;
   dock.style.transform = view.style.transform;
   dock.style.opacity = view.style.opacity;
@@ -246,7 +251,8 @@ export function closeRecipeSheet() {
   }
   // Any screen change meanwhile (a quick key press, say) cancels it.
   clearTimeout(closeTimer);
-  closeTimer = setTimeout(sheets.close, 200);
+  // Matches the sinking time in css/style.css (shorter with the light look).
+  closeTimer = setTimeout(sheets.close, isLightLook() ? 110 : 200);
 }
 
 function currentView() {
