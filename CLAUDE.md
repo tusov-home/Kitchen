@@ -30,10 +30,13 @@ Three layers, nothing copied:
    One job per module; UI modules never touch storage directly (they go
    through `state.js`, `shoppingState.js` or a `createCollection` store).
    Pure logic goes in `js/lib/` with unit tests.
-2. **Bump `APP_VERSION`** in `js/version.js` (date + letter, must always
-   increase, e.g. `2026-11-05 d` → `2026-11-05 e`, new day → `… a`) and add
-   a CHANGELOG entry. The letter shows next to the title, so Tõnis can see
-   when his phone has the new version.
+2. **Bump `APP_VERSION`** in `js/version.js` (MAJOR.MINOR.PATCH, digits
+   only, since 1.0.0: PATCH a fix or small tweak, MINOR something new or
+   visible, MAJOR a data change older versions cannot read) and add a
+   CHANGELOG entry. The version shows next to the title, so Tõnis can see
+   when his phone has the new version. Older CHANGELOG entries keep their
+   date + letter names; `js/lib/versions.js` counts every date version as
+   older than 1.0.0.
 3. **New file? Add it to `APP_FILES` in `sw.js`** and bump `CACHE`
    (`kitchen-app-vN`). Check with:
    `for f in $(find js -name "*.js"); do grep -q "\"$f\"" sw.js || echo "missing $f"; done`

@@ -1586,17 +1586,17 @@ def test_update_after_publish(p):
         page.evaluate("navigator.serviceWorker.ready")
         page.reload()
         page.wait_for_function("navigator.serviceWorker.controller !== null")
-        expect(page.locator("#brand-version")).not_to_have_text("zz")
-        # Publish: a changed version file with a newer date
+        expect(page.locator("#brand-version")).not_to_have_text("99.0.0")
+        # Publish: a changed version file with a newer version
         version = site / "js" / "version.js"
-        version.write_text('export const APP_VERSION = "2099-01-01 zz";\n')
+        version.write_text('export const APP_VERSION = "99.0.0";\n')
         future = time.time() + 60
         os.utime(version, (future, future))
         # Close and reopen the app, as on a phone
         page.close()
         page = ctx.new_page()
         page.goto(url)
-        expect(page.locator("#brand-version")).to_have_text("zz")
+        expect(page.locator("#brand-version")).to_have_text("99.0.0")
         print("update after publish: ok")
     finally:
         server.terminate()
@@ -1761,7 +1761,7 @@ def test_phone_standard_safety(p):
 
     # A newer version on the server: the banner offers Reload (never reloads by itself)
     page.goto(BASE + "#/")
-    ctx.route("**/js/version.js?t=*", lambda r: r.fulfill(body='export const APP_VERSION = "2099-01-01 a";\n', content_type="text/javascript"))
+    ctx.route("**/js/version.js?t=*", lambda r: r.fulfill(body='export const APP_VERSION = "99.0.0";\n', content_type="text/javascript"))
     page.evaluate("async () => { const u = await import('/js/update.js'); await u.checkForUpdate(); }")
     expect(page.locator("#update-banner")).to_be_visible()
     expect(page.locator("#update-reload")).to_be_visible()

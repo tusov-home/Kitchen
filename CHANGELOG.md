@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.0
+- **New version numbers:** Kitchen now counts like the other apps (MAJOR.MINOR.PATCH), so the small number next to the title reads **1.0.0** instead of a letter. Phones on an older version see this as an update as usual. Nothing else changed.
+
 ## 2026-12-10 c
 - **Battery while locked:** the timer sound player is paused whenever no timer runs or the screen is off (an idle one can keep the audio hardware awake), the countdown stops redrawing while the app is hidden, and the 30-minute update check only runs while the app is on screen. Coming back catches up at once, as before.
 
