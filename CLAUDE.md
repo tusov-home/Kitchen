@@ -5,11 +5,11 @@ explains the app itself (features, files, shortcuts, sync setup).
 
 ## Standards (read first)
 
-Three layers, nothing copied:
-1. **Every app:** the `home-web-app-builder` skill.
-2. **Phone apps:** `mobile.md` in the same skill (master: `tusov-home/app-standards`). Its status table lists
-   Kitchen's open gaps; fix them when touching that area and update the table there.
-3. **Kitchen only:** `docs/STYLE.md`.
+Three levels, nothing copied:
+1. **Every app:** the `how-i-build` skill (values and workflow: questions first, teaching note, keyboard, privacy).
+2. **Phone apps:** `mobile.md` in `tusov-home/app-standards` (the `phone-apps` skill points there).
+3. **Kitchen only:** this file, `docs/STYLE.md`, and `docs/STATUS.md`
+   (Kitchen's status against `mobile.md`: fix a gap when touching that area and update its row there).
 
 ## The app and the people
 
@@ -19,10 +19,8 @@ Three layers, nothing copied:
   from branch `main`, folder `/`). Installed as an app on both phones.
 - Devices: Tõnis has an Android phone (Chrome) and a Windows laptop
   (Chrome/Edge, uses keyboard shortcuts a lot). Both use **dark mode**.
-- Tõnis wants to learn as we go: end each change with a short
-  "What changed, and why" (files touched, one new concept explained
-  plainly), except in quick design mode below. Keep answers short and practical. Ask 1–4 questions before
-  bigger features; build small clear changes straight away.
+- The "What changed, and why" note (`how-i-build` §8) is skipped in quick
+  design mode below.
 
 ## Rules for every change
 

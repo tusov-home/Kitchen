@@ -125,7 +125,8 @@ Sync status dot: green = synced, amber = offline (will sync later), red = sync p
 
 ```
 CLAUDE.md             working rules for Claude sessions on this repository
-docs/STYLE.md         Kitchen's own look and feature rules (shared phone rules: mobile.md in the skill)
+docs/STYLE.md         Kitchen's own look and feature rules (shared phone rules: mobile.md in app-standards)
+docs/STATUS.md        where Kitchen stands against the phone standard
 index.html            page structure (all screens and dialogs)
 manifest.webmanifest  app name, icons and colours for installing
 sw.js                 service worker: keeps a copy of the app for offline use

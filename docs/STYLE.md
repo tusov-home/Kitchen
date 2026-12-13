@@ -1,7 +1,7 @@
 # Kitchen style
 
 Kitchen's own look and feature rules (layer 3). Shared phone behaviour (touch sizes, Back, undo, offline, type
-scale, contrast) is in `mobile.md` of the `home-web-app-builder` skill, master in `tusov-home/app-standards`.
+scale, contrast) is in `mobile.md` in `tusov-home/app-standards`; where this app stands against it: `docs/STATUS.md`.
 The colour values live at the top of `css/style.css`; this file says what they are for and why.
 
 **Mood:** a calm Japanese kitchen at dusk: moss, hinoki wood and rice paper, frosted glass over a blurred nature
