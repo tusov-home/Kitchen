@@ -9,7 +9,7 @@
 // below means: always ask the site whether a file changed. Without it, a
 // phone can get a new page together with old code and styling.
 
-const CACHE = "kitchen-app-v37";
+const CACHE = "kitchen-app-v38";
 
 const APP_FILES = [
   "./",
@@ -68,6 +68,7 @@ const APP_FILES = [
   "js/ui/tabs.js",
   "js/ui/pantry.js",
   "js/ui/pantrySections.js",
+  "js/ui/dialogPull.js",
   "js/ui/editor.js",
   "js/ui/settings.js",
   "js/ui/screenAwake.js",

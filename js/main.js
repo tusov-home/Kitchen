@@ -23,6 +23,7 @@ import { initShortcuts } from "./ui/shortcuts.js";
 import { initPwa, onInstallAvailable, install } from "./pwa.js";
 import * as shoppingState from "./shoppingState.js";
 import { initShopping, renderShopping, renderCartCount } from "./ui/shopping.js";
+import { initDialogPull } from "./ui/dialogPull.js";
 import { initTabs, renderTabs, setSheetOwner, goToTab, stepTab, onRecipeSwipe, closeRecipeSheet, isSheet } from "./ui/tabs.js";
 import { pantry, pantrySections } from "./pantryState.js";
 import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
@@ -361,6 +362,7 @@ initList(onSearch);
 initTimers();
 initHaptics();
 initAsk();
+initDialogPull();
 initRecipe();
 // A tap on the shade closes the sheet on top.
 document.getElementById("recipe-backdrop").addEventListener("click", closeRecipeSheet);

@@ -45,6 +45,8 @@ scene. Quiet, warm, no clutter.
   on the pantry page, pantry items first; + or Enter adds to the pantry, the plan, a recipe.
   A recipe lies on the sheet it came from and closes back to it (`under` in
   `main.js`). Closing: pull down, tap above, Back, Esc.
+- Dialog cards have the same handle and close by pulling down too
+  (`js/ui/dialogPull.js`, every `<dialog>` in `index.html`); it means Cancel.
 - One width everywhere: `--content-w` and `--gutter` set the edges of pages,
   sheets and bottom bars alike. Type-in fields in bottom bars use the
   shopping style (`.shop-add`: plain input + `.button`).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+- **Pull down closes every card:** Pantry categories, Pantry item, Saved plan, questions, notices, your name and the shortcut list now close by pulling down, like a recipe, and show the same small handle. It means the same as Cancel: a question is answered with no, and after adding a recipe to the plan it takes it out again. A category name you just changed is kept.
+- Fix: the shortcut list opened scrolled to its end on small screens; it now starts at the top.
+
 ## 1.1.0
 - **Random next recipe:** swiping left on an open recipe (→ on the laptop, or OK after adding one to the plan) now brings a random recipe from the list you came from, with your filter or search still applied. None comes twice until you've seen them all. The cooking plan keeps its order. **Settings → Swiping left shows** brings back the list order on this phone.
 

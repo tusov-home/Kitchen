@@ -28,11 +28,13 @@ const swipeHint = document.getElementById("swipe-hint");
 // Android uses the outer edges for its own Back gesture; leave them alone.
 const EDGE_PX = 20;
 // After this many pixels we decide: sideways (page swipe) or up/down (scroll).
-const DECIDE_PX = 8;
+export const DECIDE_PX = 8;
 // Let go past this distance, or flick quickly, to change page.
 const COMMIT_PX = 55;
-// Pulling a recipe down from its top closes it after this distance.
-const CLOSE_PX = 110;
+// Pulling a sheet or dialog down from its top closes it after this distance.
+export const CLOSE_PX = 110;
+// It follows the finger a bit slower, as if it were heavy.
+export const PULL_WEIGHT = 0.6;
 const FLICK_PX = 25;
 const FLICK_SPEED = 0.35; // pixels per millisecond
 // At the first or last page the page only moves a little, like a rubber band.
@@ -227,10 +229,10 @@ function syncDock(view) {
   dock.style.opacity = view.style.opacity;
 }
 
-// Follows the finger down, a bit slower, as if the page were heavy.
+// Follows the finger down.
 function dragDown(view, dy) {
   view.style.transition = "none";
-  view.style.transform = "translate3d(0, " + dy * 0.6 + "px, 0)";
+  view.style.transform = "translate3d(0, " + dy * PULL_WEIGHT + "px, 0)";
   syncDock(view);
 }
 

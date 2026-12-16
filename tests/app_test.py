@@ -1378,6 +1378,85 @@ def test_recipe_layout(p):
     print("recipe layout: ok")
 
 
+def test_dialog_pull(p):
+    """Every dialog card closes by pulling it down, and that means Cancel."""
+    ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
+    ctx.add_init_script("""if (!localStorage.getItem('kitchen.settings.v1')) {
+        localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi'}));
+        localStorage.setItem('kitchen.recipes.v1', JSON.stringify([
+            { id: 'r1', title: 'Meal 1', text: 'Meal 1', tags: [], notes: '', owner: 'Kadi', updatedAt: 1 }]));
+    }""")
+    page = ctx.new_page()
+    errors = []
+    watch_errors(page, errors)
+    page.goto(BASE)
+
+    def pull(dialog, start=None, distance=200):
+        """Pulls from the card's top edge, or from an element inside it."""
+        box = (start or dialog).bounding_box()
+        y = box["y"] + (box["height"] / 2 if start else 12)
+        swipe_down(page, y, y + distance, x=box["x"] + box["width"] / 2)
+
+    open_tab(page, "pantry")
+    page.click("#pantry-staples")
+    card = page.locator("#sections-dialog")
+    page.click("#sections-open")
+    page.wait_for_timeout(200)
+    page.screenshot(path=SHOTS / "phone-dialog-handle.png")
+    home = card.bounding_box()
+    # A small pull springs back
+    pull(card, distance=60)
+    page.wait_for_timeout(400)
+    expect(card).to_be_visible()
+    assert card.bounding_box() == home
+    # From a name in the list too; a name just typed is kept
+    names = page.locator("#sections-list input")
+    names.first.fill("Cellar")
+    pull(card, names.nth(1))
+    expect(card).to_be_hidden()
+    page.click("#sections-open")
+    expect(names.first).to_have_value("Cellar")
+    assert card.bounding_box() == home  # back in its place
+    # Scrolled down in a low window: the finger scrolls, the card stays
+    page.set_viewport_size({"width": 412, "height": 400})
+    card.evaluate("(d) => { d.scrollTop = 100; }")
+    assert card.evaluate("(d) => d.scrollTop") > 0
+    swipe_down(page, 150, 380)
+    page.wait_for_timeout(300)
+    expect(card).to_be_visible()
+    card.evaluate("(d) => { d.scrollTop = 0; }")
+    page.set_viewport_size({"width": 412, "height": 839})
+    # A question on top: only the question closes, answered with no
+    count = names.count()
+    page.locator("#sections-list [data-action=remove]").first.click()
+    question = page.locator("#ask-dialog")
+    expect(question).to_be_visible()
+    pull(question)
+    expect(question).to_be_hidden()
+    expect(card).to_be_visible()
+    assert names.count() == count
+    pull(card)
+    expect(card).to_be_hidden()
+    # After adding to the plan: the same as Cancel
+    page.goto(BASE + "#/r/r1")
+    expect(page.locator("#view-recipe")).to_be_visible()
+    page.keyboard.press("ArrowLeft")
+    notice = page.locator("#added-dialog")
+    expect(notice).to_be_visible()
+    pull(notice)
+    expect(notice).to_be_hidden()
+    expect(page.locator("#toast")).to_contain_text("Taken out of the plan")
+    expect(page.locator("#view-recipe")).to_be_visible()
+    # The others, opened directly
+    for name in ["shortcut-help", "name-dialog", "pantry-dialog", "saved-dialog"]:
+        dialog = page.locator("#" + name)
+        dialog.evaluate("(d) => d.showModal()")
+        pull(dialog)
+        expect(dialog).to_be_hidden()
+    assert not errors, errors
+    print("dialog pull: ok")
+
+
 def test_random_swipe(p):
     """Swiping left brings every recipe of the list once, at random."""
     ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
@@ -1967,6 +2046,7 @@ def main():
             test_pantry_while_cooking(p)
             test_meals_and_sauces(p)
             test_recipe_layout(p)
+            test_dialog_pull(p)
             test_random_swipe(p)
             test_recipe_swipe(p)
             test_screen_stays_on(p)

@@ -20,7 +20,7 @@ Kitchen lives in the `tusov-home` organization so it has its own web address. Pa
 - **Screen stays on** while a recipe is open (Chrome on Android, Edge and Chrome on Windows), so it doesn't go dark mid-cooking. Closing the recipe lets it dim as usual.
 - **Kitchen tablet:** on a tablet the recipe text is bigger, to read from arm's length. Tap a method step to fade it out once it's done (tap again to undo). Older devices (2 GB memory, or 4 cores or fewer) get the **light look**: no frosted-glass blur and a still background, so scrolling stays smooth. **Settings → Look** chooses Automatic, Frosted glass or Light.
 - **Find it again:** type in the search bar at the bottom of the recipes page (name, tag or ingredient); the results open in a sheet on top while you type. Matching recipes come first, then matching **pantry** items, each with its Have / Low / Out button, so you can mark something running low without scrolling the whole pantry. Empty the box, or close the sheet, to go back.
-- **Everything opens the same way:** Meals, Sauces & condiments, search results, the cooking plan and a recipe all open as sheets on top of the recipes page. Close any of them by pulling down from the top, tapping above it, phone Back, or Esc on the laptop. A recipe opened from a list or the plan closes back to that list or plan.
+- **Everything opens the same way:** Meals, Sauces & condiments, search results, the cooking plan and a recipe all open as sheets on top of the recipes page. Close any of them by pulling down from the top, tapping above it, phone Back, or Esc on the laptop. A recipe opened from a list or the plan closes back to that list or plan. Small cards (pantry categories, a pantry item, questions) can be pulled down too; that means Cancel.
 - **Cook it:** open the recipe. Ticking it as cooked in the plan's review adds the date to the notes; **Edit** lets you change anything and add notes ("less chilli next time").
 - **Servings:** use **− / +** on a recipe to cook for more or fewer people. Ingredient amounts change (highlighted); the method stays as written. The base number comes from "Serves 2" in the text, or set it in **Edit → Servings**. Without it, the stepper multiplies (×½, ×1½, ×2 …).
 - **Owners:** whoever adds a recipe owns it, and only they can edit or delete it. The other person can view it, or tap **Make my copy** to adjust it as their own recipe; the copy links back to the original. This is a household convenience, not real security: it trusts the name each phone is set to, so keep your name the same.
@@ -175,6 +175,7 @@ js/ui/recipePantry.js  Have / Low / Out on a recipe's ingredients, while cooking
 js/ui/savedPlans.js   saved cooking plans, at the bottom of the plan
 js/savedPlansState.js saved cooking plans (synced, Sheet tab "saved-plans")
 js/lib/savedPlans.js  pure helpers: naming, saving and re-adding a saved plan
+js/ui/dialogPull.js   pull any dialog card down to close it (means Cancel)
 js/ui/editor.js       add/edit form
 js/ui/settings.js     settings page: your name, sync, backup, privacy
 js/ui/screenAwake.js  keeps the phone screen on while a recipe is open or a timer runs

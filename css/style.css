@@ -876,7 +876,8 @@ div.empty::before {
 .dialog {
   width: min(32rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
-  padding: 0;
+  padding: 0.5rem 0 0;
+  overscroll-behavior: contain;
   border: none;
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -888,7 +889,7 @@ div.empty::before {
 }
 
 .dialog-body {
-  padding: 1.25rem;
+  padding: 0.5rem 1.25rem 1.25rem;
 }
 
 .dialog h2 {
@@ -1634,6 +1635,7 @@ body:has(#list-dock) #view-browse {
 }
 
 /* A small handle: this can be pulled down */
+.dialog::before,
 #view-recipe::before,
 #view-plan::before,
 #view-browse::before {
