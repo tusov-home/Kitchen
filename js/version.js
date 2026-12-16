@@ -1,2 +1,2 @@
-// Bump with every delivered change. Format: date + increasing letter.
-export const APP_VERSION = "1.0.0";
+// Bump with every delivered change: MAJOR.MINOR.PATCH.
+export const APP_VERSION = "1.1.0";

@@ -135,7 +135,7 @@ export function renderList() {
     const item = document.createElement("li");
     const link = document.createElement("a");
     link.href = "#/r/" + encodeURIComponent(recipe.id);
-    // Swiping on the recipe goes through this list, as you see it now.
+    // Swiping on the recipe stays within this list, as you see it now.
     link.addEventListener("click", () => setQueue(shown.map((item) => item.id)));
     link.className = "recipe-card";
 

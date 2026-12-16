@@ -1378,10 +1378,93 @@ def test_recipe_layout(p):
     print("recipe layout: ok")
 
 
-def test_recipe_swipe(p):
-    """Swiping through recipes: left skips, right adds, OK moves on."""
+def test_random_swipe(p):
+    """Swiping left brings every recipe of the list once, at random."""
     ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
-    ctx.add_init_script("if (!localStorage.getItem('kitchen.settings.v1')) localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi'}))")
+    ctx.add_init_script("""if (!localStorage.getItem('kitchen.settings.v1')) {
+        localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi'}));
+        const recipes = [];
+        for (let i = 1; i <= 6; i++) {
+            recipes.push({ id: 'r' + i, title: 'Meal ' + i, text: 'Meal ' + i, tags: [], notes: '', owner: 'Kadi', updatedAt: 100 - i });
+        }
+        recipes.push({ id: 's1', title: 'Pesto', kind: 'sauce', text: 'Pesto', tags: [], notes: '', owner: 'Kadi', updatedAt: 1 });
+        localStorage.setItem('kitchen.recipes.v1', JSON.stringify(recipes));
+    }""")
+    page = ctx.new_page()
+    errors = []
+    watch_errors(page, errors)
+    page.goto(BASE)
+    title = page.locator("#recipe-title")
+
+    def swipe_through():
+        """Opens the second meal and swipes until the list is back."""
+        show_meals(page)
+        page.locator(".recipe-card").nth(1).click()
+        expect(title).to_have_text("Meal 2")
+        order = ["Meal 2"]
+        for _ in range(5):
+            page.wait_for_timeout(400)
+            swipe(page, 330, 120)
+            expect(title).not_to_have_text(order[-1])
+            order.append(title.inner_text())
+        page.wait_for_timeout(400)
+        swipe(page, 330, 120)
+        expect(page.locator("#toast")).to_contain_text("That was the last recipe")
+        expect(page.locator("#view-recipe")).to_be_hidden()
+        return order
+
+    # Always the last one left over: 6, 5, 4, 3, 1 (no sauce, no repeats)
+    page.evaluate("Math.random = () => 0.999")
+    assert swipe_through() == ["Meal 2", "Meal 6", "Meal 5", "Meal 4", "Meal 3", "Meal 1"]
+    # Opened by its address: still random, within the same kind
+    page.goto(BASE + "#/r/s1")
+    expect(title).to_have_text("Pesto")
+    page.goto(BASE + "#/r/r1")
+    expect(title).to_have_text("Meal 1")
+    page.wait_for_timeout(400)
+    page.keyboard.press("ArrowRight")
+    expect(title).to_have_text("Meal 6")
+    # From the cooking plan: the plan's order, not random
+    go_home(page)
+    page.evaluate("""async () => {
+        const plan = await import('./js/planState.js');
+        for (const id of ['r3', 'r1', 'r5']) { plan.addMeal(id, 1); await new Promise((r) => setTimeout(r, 5)); }
+    }""")
+    page.goto(BASE + "#/plan")
+    planned = page.locator(".plan-title").all_inner_texts()
+    assert len(planned) == 3, planned
+    page.locator(".plan-title").first.click()
+    for name in planned[:2]:
+        expect(title).to_have_text(name)
+        page.wait_for_timeout(400)
+        page.keyboard.press("ArrowRight")
+    expect(title).to_have_text(planned[2])
+    # The old way is a setting, kept on this phone
+    go_home(page)
+    open_tab(page, "settings")
+    expect(page.locator("#swipe-order")).to_have_value("random")
+    page.locator("#swipe-order").scroll_into_view_if_needed()
+    page.screenshot(path=SHOTS / "phone-swipe-order.png")
+    page.select_option("#swipe-order", "list")
+    page.reload()
+    open_tab(page, "settings")
+    expect(page.locator("#swipe-order")).to_have_value("list")
+    open_tab(page, "list")
+    show_meals(page)
+    page.locator(".recipe-card").nth(1).click()
+    for name in ["Meal 2", "Meal 3", "Meal 4"]:
+        expect(title).to_have_text(name)
+        page.wait_for_timeout(400)
+        page.keyboard.press("ArrowRight")
+    expect(title).to_have_text("Meal 5")
+    assert not errors, errors
+    print("random swipe: ok")
+
+
+def test_recipe_swipe(p):
+    """Swiping through recipes in list order: left skips, right adds, OK moves on."""
+    ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
+    ctx.add_init_script("if (!localStorage.getItem('kitchen.settings.v1')) localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi', swipeOrder: 'list'}))")
     page = ctx.new_page()
     errors = []
     watch_errors(page, errors)
@@ -1884,6 +1967,7 @@ def main():
             test_pantry_while_cooking(p)
             test_meals_and_sauces(p)
             test_recipe_layout(p)
+            test_random_swipe(p)
             test_recipe_swipe(p)
             test_screen_stays_on(p)
             test_timers(p)

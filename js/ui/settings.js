@@ -5,6 +5,7 @@ import * as storage from "../storage.js";
 import * as sync from "../sync.js";
 import { showToast } from "./toast.js";
 import { getMyName, setMyName } from "./name.js";
+import { getSwipeOrder, setSwipeOrder } from "./recipeQueue.js";
 import { getLookChoice, isLightLook, setLookChoice } from "./lightLook.js";
 
 const urlInput = document.getElementById("sync-url");
@@ -15,6 +16,7 @@ const exportButton = document.getElementById("export-file");
 const importInput = document.getElementById("import-file");
 const nameInput = document.getElementById("my-name");
 const lookSelect = document.getElementById("look-choice");
+const swipeOrderSelect = document.getElementById("swipe-order");
 const lookStatus = document.getElementById("look-status");
 
 function renderLook() {
@@ -29,6 +31,7 @@ export function renderSettings() {
   document.title = "Settings · Kitchen";
   urlInput.value = storage.loadSettings().syncUrl;
   nameInput.value = getMyName();
+  swipeOrderSelect.value = getSwipeOrder();
   renderLook();
   renderErrorLog();
 }
@@ -64,6 +67,10 @@ export function initSettings() {
   lookSelect.addEventListener("change", function () {
     setLookChoice(lookSelect.value);
     renderLook();
+  });
+
+  swipeOrderSelect.addEventListener("change", function () {
+    setSwipeOrder(swipeOrderSelect.value);
   });
 
   // Saved as soon as you leave the box; refresh shows the new name.

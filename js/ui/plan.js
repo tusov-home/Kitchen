@@ -46,8 +46,8 @@ function recipeLink(meal, meals) {
   link.className = "plan-title";
   link.href = "#/r/" + encodeURIComponent(meal.id);
   link.textContent = meal.recipe.title;
-  // Swiping on the recipe goes through the plan.
-  link.addEventListener("click", () => setQueue(meals.map((item) => item.id)));
+  // Swiping on the recipe goes through the plan, in its order.
+  link.addEventListener("click", () => setQueue(meals.map((item) => item.id), { keepOrder: true }));
   return link;
 }
 

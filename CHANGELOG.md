@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.0
+- **Random next recipe:** swiping left on an open recipe (→ on the laptop, or OK after adding one to the plan) now brings a random recipe from the list you came from, with your filter or search still applied. None comes twice until you've seen them all. The cooking plan keeps its order. **Settings → Swiping left shows** brings back the list order on this phone.
+
 ## 1.0.0
 - **New version numbers:** Kitchen now counts like the other apps (MAJOR.MINOR.PATCH), so the small number next to the title reads **1.0.0** instead of a letter. Phones on an older version see this as an update as usual. Nothing else changed.
 

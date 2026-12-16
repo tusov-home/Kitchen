@@ -59,8 +59,8 @@ scene. Quiet, warm, no clutter.
   (`#view-recipe`, not `window`); bottom bar with only the jump bar (hidden when it has nothing); edit and copy sit by the title, which wraps beside them for one line
   only. Tags fold away. "Cooked" and notes happen in the plan's review (no
   star ratings: removed 2026-11-26 f, old `ratings` data kept and merged); shopping happens from the plan.
-  Pull down from the top closes the recipe. Swipe left = next
-  recipe, swipe right = add to the cooking plan, then OK = next, Cancel = undo.
+  Pull down from the top closes the recipe. Swipe left = a random
+  recipe from the same list (list order as a setting; the plan keeps its order), swipe right = add to the cooking plan, then OK = next, Cancel = undo.
   While dragging, a pill (`#swipe-hint`) says what letting go does
   ("Keep pulling…" until past `COMMIT_PX`, then "Let go…" in green).
   Servings are set in the plan; a planned recipe shows the planned amounts.

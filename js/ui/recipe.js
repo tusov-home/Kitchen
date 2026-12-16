@@ -115,7 +115,7 @@ export function canEditCurrent() {
   return Boolean(recipe && canEdit(recipe, getMyName()));
 }
 
-// The next recipe in the list you came from. Replaces this one in the
+// Another recipe from the list you came from (recipeQueue.js picks it). Replaces this one in the
 // phone's history, so Back returns to the list however far you swiped.
 export function showNextRecipe() {
   const next = nextRecipeId(currentId);
