@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- **Smoother and quicker:** the frosted glass, the grain and the drifting background are gone for good. Every device now has the light look: nearly solid cards over the same, now still, nature scene. The glass blur was redrawn on every frame, which made scrolling and swiping stutter.
+- Sheets and pages move in about 0,1 s everywhere, and cards close just as quickly when you pull them down.
+- **Settings → Look** is gone, as there is only one look now.
+- Cleanup: removed `lightLook.js` and `parallax.js` (with their helpers and tests).
+
 ## 1.2.1
 - Fix: the page behind an open card could scroll when your finger dragged beside the card. It now stays still and keeps its place.
 

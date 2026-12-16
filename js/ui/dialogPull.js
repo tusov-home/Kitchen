@@ -1,8 +1,8 @@
 // Pull any open dialog card down to close it, like the sheets (tabs.js).
 // Letting go means the same as Esc or Cancel: nothing is confirmed.
 import { CLOSE_PX, DECIDE_PX, PULL_WEIGHT } from "./tabs.js";
-import { isLightLook } from "./lightLook.js";
 
+const CLOSE_MS = 100; // as quick as a sheet sinking away (css/style.css)
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let drag = null; // { dialog, x, y, dy, axis: null | "down" | "other" }
@@ -36,9 +36,8 @@ function close(dialog) {
     dialog.close();
     return;
   }
-  const ms = isLightLook() ? 100 : 200;
-  move(dialog, "translate3d(0, 100vh, 0)", "transform " + ms + "ms ease-in");
-  closeTimer = setTimeout(() => dialog.close(), ms);
+  move(dialog, "translate3d(0, 100vh, 0)", "transform " + CLOSE_MS + "ms ease-in");
+  closeTimer = setTimeout(() => dialog.close(), CLOSE_MS);
 }
 
 function onStart(event) {

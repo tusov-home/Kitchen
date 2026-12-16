@@ -4,28 +4,31 @@ Kitchen's own look and feature rules (layer 3). Shared phone behaviour (touch si
 scale, contrast) is in `mobile.md` in `tusov-home/app-standards`; where this app stands against it: `docs/STATUS.md`.
 The colour values live at the top of `css/style.css`; this file says what they are for and why.
 
-**Mood:** a calm Japanese kitchen at dusk: moss, hinoki wood and rice paper, frosted glass over a blurred nature
+**Mood:** a calm Japanese kitchen at dusk: moss, hinoki wood and rice paper, nearly solid panels over a soft nature
 scene. Quiet, warm, no clutter.
 
-## Look and feel (frosted glass, since 2026-11-26 c)
+## Look and feel
 
 - Calm colours only through the tokens at the top of `css/style.css` (moss,
   hinoki wood, deep leaf green buttons; dark = charred wood + rice paper).
   No cream + orange, no emoji, thin line SVG icons. One font: DM Sans
   (self-hosted in `fonts/`, OFL), titles bold and slightly tight.
-- Materials: frosted glass panels (`--glass`, `backdrop-filter`) over a
-  blurred nature scene (`backgrounds/`, painted by
+- Materials: nearly solid panels (`--panel`, from `--surface`) over a still,
+  blurred nature scene (`.scene`, pictures in `backgrounds/`, painted by
   `tools/make_backgrounds.py`: forest lake at dusk for dark, birch meadow
-  for light) with a thin veil and a little grain (`#scene`, `body::after`). The scene is drawn 32 % larger and drifts slowly with page swipes and scrolling (`js/ui/parallax.js`, maths in `js/lib/parallax.js`), like a far horizon travelling with you; the browse sheet's vines rise a little faster with its scroll (`vineLayout`), as they are closer. Off with reduced motion. **Light look** (since 2026-12-10 a, `html.light-look`, `js/lib/lightLook.js`): on devices with ≤ 2 GB memory or ≤ 4 cores, or chosen in Settings, there is no blur, no grain and no drift; glass and sheets become nearly solid `--surface`, and sheets and pages move in 0,1–0,14 s instead of gliding. Tablets (touch, ≥ 560 px each way) get larger recipe text. Blur only on panels over the page (rows, top
-  bar, bottom bars). Sheets are floating frosted cards (since 2026-11-27 b):
+  for light) with a thin veil. **No `backdrop-filter`**: the frosted glass,
+  grain and drifting background were removed in 1.3.0, because the blur made
+  scrolling stutter on Tõnis's phone and he saw no difference without it.
+  Sheets and pages move in 0,1–0,14 s. Tablets (touch, ≥ 560 px each way)
+  get larger recipe text. Sheets are floating cards (since 2026-11-27 b):
   `--card-gap` on every side, rounded all round, handle on top,
-  `--sheet-glass` (a recipe uses the near-solid `--sheet-solid`, as it lies
+  `--sheet-bg` (a recipe uses the solid `--sheet-solid`, as it lies
   on other cards). They rise and settle in (`sheet-up`); a swiped recipe
   tilts with the finger and flies off turned. Recipe/plan docks are the
   card's bottom edge and move with it (`syncDock` in `tabs.js`). Meals,
   sauces and search float above the search bar (`#list-dock` stays usable);
   that sheet shows one blurred lush vine at ~2/3 width (`backgrounds/vine-*.webp`, also
-  painted by `tools/make_backgrounds.py`) with frosted cards on top. The stone
+  painted by `tools/make_backgrounds.py`) with the cards on top. The stone
   texture, Mincho serif and large ensō were retired (Tõnis found them heavy).
 - Friendly shapes: big radii (`--radius*`), rows with a tinted icon tile, a
   title and a muted line below, the count on the right. The active tab sits

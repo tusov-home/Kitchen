@@ -6,7 +6,6 @@ import * as sync from "../sync.js";
 import { showToast } from "./toast.js";
 import { getMyName, setMyName } from "./name.js";
 import { getSwipeOrder, setSwipeOrder } from "./recipeQueue.js";
-import { getLookChoice, isLightLook, setLookChoice } from "./lightLook.js";
 
 const urlInput = document.getElementById("sync-url");
 const saveButton = document.getElementById("sync-save");
@@ -15,16 +14,7 @@ const statusText = document.getElementById("settings-sync-status");
 const exportButton = document.getElementById("export-file");
 const importInput = document.getElementById("import-file");
 const nameInput = document.getElementById("my-name");
-const lookSelect = document.getElementById("look-choice");
 const swipeOrderSelect = document.getElementById("swipe-order");
-const lookStatus = document.getElementById("look-status");
-
-function renderLook() {
-  lookSelect.value = getLookChoice();
-  lookStatus.textContent = lookSelect.value === "auto"
-    ? "This device gets the " + (isLightLook() ? "light look." : "frosted glass.")
-    : "";
-}
 
 // Fills in the page each time it's shown.
 export function renderSettings() {
@@ -32,7 +22,6 @@ export function renderSettings() {
   urlInput.value = storage.loadSettings().syncUrl;
   nameInput.value = getMyName();
   swipeOrderSelect.value = getSwipeOrder();
-  renderLook();
   renderErrorLog();
 }
 
@@ -62,11 +51,6 @@ export function initSettings() {
     window.hbErrors.clear();
     renderErrorLog();
     showToast("Error log cleared");
-  });
-
-  lookSelect.addEventListener("change", function () {
-    setLookChoice(lookSelect.value);
-    renderLook();
   });
 
   swipeOrderSelect.addEventListener("change", function () {

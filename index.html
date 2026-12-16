@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <!-- Content security policy (mobile.md §12): only our own files, and Google Apps Script for the Sheet sync.
-       data: images are the paper-grain textures in style.css; style-src 'unsafe-inline' covers style="" set by the scripts. -->
+       data: images are the small icons in style.css; style-src 'unsafe-inline' covers style="" set by the scripts. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Kitchen</title>
   <meta name="description" content="Our household recipe book: save recipes worked out with Claude and cook them again.">
@@ -18,9 +18,8 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- The blurred nature scene behind everything; js/ui/parallax.js lets it
-       drift a little with page swipes and scrolling. -->
-  <div id="scene" class="scene" aria-hidden="true"></div>
+  <!-- The blurred nature scene behind everything -->
+  <div class="scene" aria-hidden="true"></div>
   <!-- Shown while the app starts: the pot from the app icon, its lid
        wobbling. main.js lifts it away once everything is ready. -->
   <div id="splash" class="splash" role="status">
@@ -222,13 +221,6 @@
     <h3>This phone</h3>
     <label for="my-name">Your name <span class="hint">marks your recipes — keep it the same, or you'll lose editing rights to your recipes</span></label>
     <input id="my-name" type="text" autocomplete="given-name" placeholder="e.g. Tõnis">
-    <label for="look-choice">Look <span class="hint">the light look leaves out the frosted glass, so older tablets scroll smoothly</span></label>
-    <select id="look-choice">
-      <option value="auto">Automatic</option>
-      <option value="full">Frosted glass</option>
-      <option value="light">Light (faster)</option>
-    </select>
-    <p id="look-status" class="hint" role="status"></p>
     <label for="swipe-order">Swiping left shows <span class="hint">on an open recipe; → on the laptop. The cooking plan keeps its order</span></label>
     <select id="swipe-order">
       <option value="random">A random recipe</option>

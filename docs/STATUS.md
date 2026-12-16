@@ -4,7 +4,7 @@ Level 3. The rules are in `mobile.md` in `tusov-home/app-standards` (sections §
 Kitchen stands. Fix a gap when touching that area, then update the row here in the same commit.
 
 ✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks. Last checked: 16/12/2026, version 1.2.1.
+checks. Last checked: 16/12/2026, version 1.3.0.
 
 | Rule | Kitchen |
 |---|---|

@@ -1946,20 +1946,18 @@ def test_phone_standard_safety(p):
 
 def test_kitchen_tablet(p):
     """Lenovo Tab M8 on the counter: bigger recipe text, steps to tick off,
-    and the light look (no blur) because the tablet is low on memory."""
+    and no blur anywhere (its graphics chip can't keep up)."""
     tablet = dict(viewport={"width": 601, "height": 962}, device_scale_factor=1.33, is_mobile=True, has_touch=True,
                   color_scheme="dark",
                   user_agent="Mozilla/5.0 (Linux; Android 10; Lenovo TB-8505X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
     ctx = p.chromium.launch().new_context(**tablet)
-    ctx.add_init_script("Object.defineProperty(navigator, 'deviceMemory', {get: () => 2}); Object.defineProperty(navigator, 'hardwareConcurrency', {get: () => 4});")
     ctx.add_init_script("if (!localStorage.getItem('kitchen.settings.v1')) localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi'}))")
     page = ctx.new_page()
     errors = []
     watch_errors(page, errors)
     page.goto(BASE)
-    # Light look: on by itself, and no blur anywhere
-    page.wait_for_function("document.documentElement.classList.contains('light-look')")
-    assert page.evaluate("getComputedStyle(document.querySelector('.topbar')).backdropFilter") == "none"
+    blurred = page.evaluate("[...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).backdropFilter !== 'none').length")
+    assert blurred == 0, blurred
     page.click("#add-recipe")
     page.fill("#edit-text", RECIPE)
     page.click("#edit-form button[type=submit]")
@@ -1997,20 +1995,10 @@ def test_kitchen_tablet(p):
     page.wait_for_timeout(200)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.screenshot(path=SHOTS / "tablet-recipe-landscape.png")
-    # Settings can bring the frosted glass back, and it stays after a reload
-    page.goto(BASE + "#/settings")
-    expect(page.locator("#look-status")).to_have_text("This device gets the light look.")
-    page.select_option("#look-choice", "full")
-    expect(page.locator("html")).not_to_have_class(re.compile("light-look"))
-    page.reload()
-    expect(page.locator("#view-settings")).to_be_visible()
-    expect(page.locator("#look-choice")).to_have_value("full")
-    assert not page.evaluate("document.documentElement.classList.contains('light-look')")
     ctx.close()
 
     # A phone in landscape keeps the normal text size (it's not a tablet)
     ctx = p.chromium.launch().new_context(**p.devices["Pixel 7 landscape"])
-    ctx.add_init_script("Object.defineProperty(navigator, 'deviceMemory', {get: () => 8}); Object.defineProperty(navigator, 'hardwareConcurrency', {get: () => 8});")
     ctx.add_init_script("if (!localStorage.getItem('kitchen.settings.v1')) localStorage.setItem('kitchen.settings.v1', JSON.stringify({myName: 'Kadi'}))")
     page = ctx.new_page()
     watch_errors(page, errors)
@@ -2021,7 +2009,6 @@ def test_kitchen_tablet(p):
     expect(page.locator("#view-recipe")).to_be_visible()
     size = page.evaluate("parseFloat(getComputedStyle(document.getElementById('recipe-body')).fontSize)")
     assert size < 18, size
-    assert not page.evaluate("document.documentElement.classList.contains('light-look')")
     ctx.close()
     assert not errors, errors
     print("kitchen tablet: ok")

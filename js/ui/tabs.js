@@ -2,8 +2,6 @@
 // left/right anywhere on a page, or press ← / → on the laptop.
 import { go, goBack, closeToList } from "./router.js";
 import * as storage from "../storage.js";
-import { setScenePage, setSceneDrag, releaseSceneDrag } from "./parallax.js";
-import { isLightLook } from "./lightLook.js";
 
 export const TABS = [
   { id: "list", screens: ["list"], hash: () => "#/" },
@@ -159,8 +157,6 @@ export function renderTabs(screen, view) {
     view.addEventListener("animationend", () => view.classList.remove(name), { once: true });
   }
   swipeDirection = 0;
-  const owner = TABS.findIndex((tab) => tab.id === tabOf(screen));
-  setScenePage(owner, TABS.length, isSheet(screen) ? view : null);
 }
 
 export function setBadge(id, count) {
@@ -253,8 +249,8 @@ export function closeRecipeSheet() {
   }
   // Any screen change meanwhile (a quick key press, say) cancels it.
   clearTimeout(closeTimer);
-  // Matches the sinking time in css/style.css (shorter with the light look).
-  closeTimer = setTimeout(sheets.close, isLightLook() ? 110 : 200);
+  // Matches the sinking time in css/style.css.
+  closeTimer = setTimeout(sheets.close, 110);
 }
 
 function currentView() {
@@ -269,10 +265,6 @@ function dragTo(view, dx) {
   const tilt = getScreen() === "recipe" ? " rotate(" + (dx / window.innerWidth) * 8 + "deg)" : "";
   view.style.transform = "translate3d(" + dx + "px, 0, 0)" + tilt;
   syncDock(view);
-  // Recipes swipe to the next recipe, not to another page: the scene stays.
-  if (getScreen() !== "recipe") {
-    setSceneDrag(dx);
-  }
 }
 
 // While dragging, the page gets its own layer, and moves at most once per
@@ -304,7 +296,6 @@ function springBack(view) {
   view.style.transform = "";
   view.style.opacity = "";
   syncDock(view);
-  releaseSceneDrag();
 }
 
 // Far enough: the page slides out, then the next one slides in.

@@ -1,4 +1,4 @@
-"""Draws the blurred nature scenes behind the frosted glass.
+"""Draws the blurred nature scenes behind the pages.
 
 Run:  python tools/make_backgrounds.py   (needs Pillow; not used by the app)
 Writes backgrounds/nature-dark.webp (a forest lake at dusk),

@@ -28,8 +28,6 @@ import { initTabs, renderTabs, setSheetOwner, goToTab, stepTab, onRecipeSwipe, c
 import { pantry, pantrySections } from "./pantryState.js";
 import { initPantry, renderPantry, renderPantryBadge, focusPantryAdd, getPantrySearch, clearPantrySearch } from "./ui/pantry.js";
 import { initPantrySections, openSections } from "./ui/pantrySections.js";
-import { initParallax } from "./ui/parallax.js";
-import { applyLightLook } from "./ui/lightLook.js";
 import { decorateIngredients } from "./ui/recipePantry.js";
 import { savedPlans } from "./savedPlansState.js";
 
@@ -277,7 +275,7 @@ function playSheetOpening(view, shade) {
   setTimeout(function () {
     view.classList.remove("sheet-opening");
     document.body.classList.remove("shade-in");
-  }, 380);
+  }, 200);
 }
 
 // When recipes change (also from the other phone), refresh what's shown.
@@ -375,8 +373,6 @@ initSettings();
 initShopping();
 initPantry(onPantrySearch);
 initPantrySections();
-initParallax();
-applyLightLook(); // no blur on older tablets (or as chosen in Settings)
 initTabs(() => current.screen, { close: closeSheet, landsHome: sheetLandsHome });
 renderCartCount();
 renderPantryBadge();

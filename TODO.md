@@ -10,11 +10,15 @@ _(nothing queued)_
 ## To check
 - Please check on your phone (1.0.0): the update banner appears once, and after Reload the title shows 1.0.0.
 - 1.2.1: drag beside an open card (Pantry categories); the page behind stays still.
+- 1.3.0: scrolling and swiping feel as smooth as with Look → Light.
 
 ## Ideas
+- Faster start: open from the saved copy and fetch the new version complete in the background (also ends mixed old/new files during a publish). Measured 1,2 s instead of 1,6–3,2 s; not needed for now (16/12/2026).
+- Long lists: skip drawing recipes off screen (`content-visibility`); about a third less layout work with 260 recipes.
 - What's new after an update (`mobile.md` §7; open in `docs/STATUS.md`): Budgeting's `WHATS_NEW` is the pattern.
 
 ## Done
+- 1.3.0: frosted glass, grain, drifting background and Settings → Look removed; quick movements everywhere.
 - 1.2.1: the page behind an open card no longer scrolls.
 - 1.2.0: every dialog card closes by pulling down.
 - 1.1.0: swiping left brings a random recipe (list order as a setting).
