@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1
+- Fix: the page behind an open card could scroll when your finger dragged beside the card. It now stays still and keeps its place.
+
 ## 1.2.0
 - **Pull down closes every card:** Pantry categories, Pantry item, Saved plan, questions, notices, your name and the shortcut list now close by pulling down, like a recipe, and show the same small handle. It means the same as Cancel: a question is answered with no, and after adding a recipe to the plan it takes it out again. A category name you just changed is kept.
 - Fix: the shortcut list opened scrolled to its end on small screens; it now starts at the top.

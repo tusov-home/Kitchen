@@ -47,6 +47,45 @@
           "key": "c"
         }
       ]
+    },
+    {
+      "name": "plan-notice",
+      "page": "recipe",
+      "open": [
+        {
+          "key": "ArrowLeft"
+        }
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "name": "meals",
+      "page": "meals",
+      "scope": "#view-browse"
+    },
+    {
+      "name": "recipe",
+      "page": "recipe",
+      "scope": "#view-recipe"
+    },
+    {
+      "name": "plan",
+      "page": "plan",
+      "scope": "#view-plan"
+    },
+    {
+      "name": "pantry-search",
+      "page": "pantry",
+      "open": [
+        {
+          "fill": [
+            "#pantry-add-input",
+            "o"
+          ]
+        }
+      ],
+      "scope": "#view-browse"
     }
   ],
   "typing": [

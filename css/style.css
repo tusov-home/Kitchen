@@ -1676,6 +1676,7 @@ body:has(#view-browse:not([hidden])) #view-recipe {
   top: calc(env(safe-area-inset-top) + 2.4rem);
 }
 
+html:has(dialog[open]),
 html:has(#view-recipe:not([hidden])),
 html:has(#view-plan:not([hidden])),
 html:has(#view-browse:not([hidden])) {

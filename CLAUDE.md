@@ -49,7 +49,7 @@ Three levels, nothing copied:
      size, widths, landscape, 200 % text, typing, CSP, error banner,
      offline, axe): clone `tusov-home/app-standards` next to this repo
      once, then `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`.
-     New page or dialog? Add it to the config. Screenshots land in
+     New page, dialog or sheet? Add it to the config. Screenshots land in
      `tests/screenshots/` (not committed).
 5. **Update the README** (features, shortcuts, files list) when behaviour
    or files change.

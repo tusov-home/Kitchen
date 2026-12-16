@@ -4,7 +4,7 @@ Level 3. The rules are in `mobile.md` in `tusov-home/app-standards` (sections §
 Kitchen stands. Fix a gap when touching that area, then update the row here in the same commit.
 
 ✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks. Last checked: 16/12/2026, version 1.2.0.
+checks. Last checked: 16/12/2026, version 1.2.1.
 
 | Rule | Kitchen |
 |---|---|
@@ -21,6 +21,7 @@ checks. Last checked: 16/12/2026, version 1.2.0.
 | §4 Error safety net + local log | ✓ shared |
 | §4 Form drafts survive the app being closed | ✓ (recipe form) |
 | §4 Taps ≤ 200 ms under 4× CPU slowdown (INP) | ✓ shared (6 taps; worst 88 ms) |
+| §5 Page behind a dialog or sheet stays still | ✓ shared (3 dialogs, 4 sheets) |
 | §5 Back closes sheet/dialog, pages have addresses | ✓ (hash routes) |
 | §6 Next-step bar with pure `nextStep()` | n/a for now (no fixed routine; revisit for the cooking plan) |
 | §6 One channel per message | **to check** |
@@ -41,7 +42,7 @@ checks. Last checked: 16/12/2026, version 1.2.0.
 | §11 Glossary in STYLE.md | ✗ |
 | §11 Hide amounts | n/a |
 | §12 Content security policy | ✓ shared |
-| §14 Runs the shared checks | ✓ (74/74) |
+| §14 Runs the shared checks | ✓ (85/85) |
 | §14 Saved reference screenshots | ✗ |
 | §14 Speed part of the shared checks | ✓ |
 | Version MAJOR.MINOR.PATCH | ✓ (since 1.0.0) |
