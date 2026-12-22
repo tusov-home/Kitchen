@@ -1,4 +1,5 @@
 // Starts the app and wires the modules together.
+import "./does-not-exist.js";
 import { APP_VERSION } from "./version.js";
 
 window.APP_VERSION = APP_VERSION; // for the error log (js/errors.js)
