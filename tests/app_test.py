@@ -602,6 +602,28 @@ def test_installable_and_offline(p):
     print("installable + offline: ok")
 
 
+def test_other_apps_copies(p):
+    """Budgeting lives on the same web address: Kitchen removes its own old saved copies, never another app's."""
+    ctx = p.chromium.launch().new_context()
+    page = ctx.new_page()
+    page.goto(BASE + "manifest.webmanifest")  # same address, but no Kitchen running yet
+    page.evaluate("""async () => {
+      for (const name of ['household-budget-v1', 'kitchen-app-v1']) {
+        await (await caches.open(name)).put('/x', new Response('x'));
+      }
+    }""")
+    page.goto(BASE)
+    names = []
+    for _ in range(100):  # until Kitchen's own old copy is gone (at most 20 s)
+        names = page.evaluate("caches.keys()")
+        if "kitchen-app-v1" not in names:
+            break
+        page.wait_for_timeout(200)
+    assert "kitchen-app-v1" not in names, f"Kitchen's old copy should be gone: {names}"
+    assert "household-budget-v1" in names, f"Budgeting's copy should still be there: {names}"
+    print("other apps' copies: ok")
+
+
 def test_shopping_shared(p, sheet):
     """Kristiina's phone gets the shopping list Tõnis made, and her ticks go back."""
     errors = []
@@ -2029,6 +2051,7 @@ def main():
             test_shopping_shared(p, sheet)
             test_pantry_tabs(p, sheet)
             test_installable_and_offline(p)
+            test_other_apps_copies(p)
             test_add_from_recipe(p)
             test_pantry_while_cooking(p)
             test_meals_and_sauces(p)

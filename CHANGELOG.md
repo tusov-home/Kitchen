@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1
+- Fix: updating Kitchen threw away Budgeting's offline copy (both apps live on one web address), so Budgeting did not open without internet until it had been online again. Each app now removes only its own old copies.
+
 ## 1.3.0
 - **Smoother and quicker:** the frosted glass, the grain and the drifting background are gone for good. Every device now has the light look: nearly solid cards over the same, now still, nature scene. The glass blur was redrawn on every frame, which made scrolling and swiping stutter.
 - Sheets and pages move in about 0,1 s everywhere, and cards close just as quickly when you pull them down.

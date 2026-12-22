@@ -9,7 +9,10 @@
 // below means: always ask the site whether a file changed. Without it, a
 // phone can get a new page together with old code and styling.
 
-const CACHE = "kitchen-app-v39";
+// Kitchen shares its web address with Budgeting (tusov-home.github.io), and saved copies belong to the
+// address, not to the app. So every name starts with PREFIX, and only names with PREFIX are ever deleted.
+const PREFIX = "kitchen-app-";
+const CACHE = PREFIX + "v40";
 
 const APP_FILES = [
   "./",
@@ -89,10 +92,10 @@ self.addEventListener("install", function (event) {
 });
 
 self.addEventListener("activate", function (event) {
-  // Remove caches from older versions of this file.
+  // Remove Kitchen's own caches from older versions of this file; leave other apps' alone.
   event.waitUntil(
     caches.keys().then((names) =>
-      Promise.all(names.filter((n) => n !== CACHE).map((n) => caches.delete(n)))
+      Promise.all(names.filter((n) => n.startsWith(PREFIX) && n !== CACHE).map((n) => caches.delete(n)))
     )
   );
   self.clients.claim();

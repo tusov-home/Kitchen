@@ -35,8 +35,8 @@ Three levels, nothing copied:
    when his phone has the new version. Older CHANGELOG entries keep their
    date + letter names; `js/lib/versions.js` counts every date version as
    older than 1.0.0.
-3. **New file? Add it to `APP_FILES` in `sw.js`** and bump `CACHE`
-   (`kitchen-app-vN`). Check with:
+3. **New file? Add it to `APP_FILES` in `sw.js`** and bump the number
+   in `CACHE` (`PREFIX + "vN"`). Check with:
    `for f in $(find js -name "*.js"); do grep -q "\"$f\"" sw.js || echo "missing $f"; done`
 4. **Run the tests** before pushing:
    - `node --test tests/*.test.mjs` (pure helpers + `Code.gs` on a fake Sheet)
