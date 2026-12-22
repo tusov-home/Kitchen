@@ -46,4 +46,5 @@ checks. Last checked: 22/12/2026, version 1.3.1.
 | §14 Runs the shared checks | ✓ (86/86) |
 | §14 Saved reference screenshots | ✗ |
 | §14 Speed part of the shared checks | ✓ |
+| §15 Quick tests before publishing, all after | ✓ (since 22/12/2026) |
 | Version MAJOR.MINOR.PATCH | ✓ (since 1.0.0) |

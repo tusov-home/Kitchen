@@ -15,8 +15,8 @@ Three levels, nothing copied:
 
 - Household app for Tõnis and his wife Kristiina: recipe book, shared
   shopping list and pantry (a Projects page was removed 2026-11-26 g).
-- Live at https://tusov-home.github.io/Kitchen/ (GitHub Pages, deployed
-  from branch `main`, folder `/`). Installed as an app on both phones.
+- Live at https://tusov-home.github.io/Kitchen/ (GitHub Pages, published
+  from `main` by `.github/workflows/publish.yml` after the quick tests). Installed as an app on both phones.
 - Devices: Tõnis has an Android phone (Chrome) and a Windows laptop
   (Chrome/Edge, uses keyboard shortcuts a lot). Both use **dark mode**.
 - The "What changed, and why" note (`how-i-build` §8) is skipped in quick
@@ -38,11 +38,14 @@ Three levels, nothing copied:
 3. **New file? Add it to `APP_FILES` in `sw.js`** and bump the number
    in `CACHE` (`PREFIX + "vN"`). Check with:
    `for f in $(find js -name "*.js"); do grep -q "\"$f\"" sw.js || echo "missing $f"; done`
-4. **Run the tests** before pushing:
+4. **Run the tests.** Before pushing: `python3 ../app-standards/tests/check_public.py`,
+   the unit tests, and the part of the tests that covers the change. GitHub runs all of
+   them after every push (`mobile.md` §15). Saved data, sync, `sw.js` or `Code.gs`: push to
+   a `try-…` branch first (all tests, nothing published). The tests:
    - `node --test tests/*.test.mjs` (pure helpers + `Code.gs` on a fake Sheet)
    - `python3 tests/app_test.py <screenshot-folder>` (Playwright: Android
      phone profile, laptop with keyboard, two devices syncing through a
-     fake Sheet, offline, site answering 404). Run it twice for flakiness.
+     fake Sheet, offline, site answering 404).
    - For layout changes, take screenshots (dark and light, widths 340,
      360, 412 px) and look at them. No sideways scrolling allowed.
    - For anything visible, the **shared phone checks** (tap sizes, text
@@ -54,13 +57,13 @@ Three levels, nothing copied:
 5. **Update the README** (features, shortcuts, files list) when behaviour
    or files change.
 6. Tõnis has given standing permission: commit and push to `main` without
-   asking, using the attribution lines from the session. Then **wait for
-   the "pages build and deployment" run to finish and tell him the result**
-   (green, or red with the failed step). Find the run for the commit with:
-   `gh run list -R tusov-home/kitchen --commit "$(git rev-parse HEAD)" --json status,conclusion,databaseId`
-   `gh run list` and `gh run view` work from a session; `gh api .../pages`
-   and fetching the live site from the shell are blocked, so judge by the
-   run. It can take a minute before the run appears.
+   asking, using the attribution lines from the session. Then follow the
+   **"Test and publish"** run (`mobile.md` §15) and tell him the result: live when
+   *1 Quick tests* and *2 Publish* are green, then the result of the *3 …* jobs.
+   `gh run list -R tusov-home/kitchen --commit "$(git rev-parse HEAD)" --json status,conclusion,databaseId`,
+   then `gh run view <id> -R tusov-home/kitchen --json jobs`. Both work from a session;
+   `gh api .../pages` and fetching the live site from the shell are blocked, so
+   judge by the run. It can take a minute before the run appears.
 
 ## Quick design mode
 
@@ -68,7 +71,7 @@ Tõnis changes design ideas often and wants to feel them quickly. For
 look-only changes (colours, spacing, wording, moving a button), which touch
 only `css/style.css`, `index.html` or display code and no data or sync:
 
-- Run `python3 tests/app_test.py` once instead of twice, plus the node tests.
+- Run only `check_public.py` and the node tests here; GitHub runs the rest.
 - Screenshot only the changed page; dark mode at one phone width is enough,
   unless the change could break a narrow layout.
 - Still bump `APP_VERSION`, add a one-line CHANGELOG entry and report green.
