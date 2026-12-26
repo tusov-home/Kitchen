@@ -5,6 +5,7 @@ phone can confirm; **Ideas** = maybe later; **Done** = shipped, with the version
 standard: `docs/STATUS.md`.
 
 ## Next
+- Bug (found in the code, 26/12/2026): a full storage is not said. `storage.saveRecipes()` gives false, but `js/state.js` ignores it (`js/shoppingState.js` and `js/timerState.js` too), so a recipe can show and be gone after a restart. Budgeting had the same and shares the storage space: its fix (2.1.3, `js/ui/savebanner.js`, `tests/save.spec.py`) is the example. Reproduce it first.
 _(nothing queued)_
 
 ## To check
