@@ -42,6 +42,8 @@ Three levels, nothing copied:
    the unit tests, and the part of the tests that covers the change. GitHub runs all of
    them after every push (`mobile.md` §15). Saved data, sync, `sw.js` or `Code.gs`: push to
    a `try-…` branch first (all tests, nothing published). The tests:
+   - `python3 ../app-standards/tests/lint.py` (reads the code: undefined names, hidden
+     errors …; its files are in `tests/lint.json`, old findings in `tests/lint.known.json`)
    - `node --test tests/*.test.mjs` (pure helpers + `Code.gs` on a fake Sheet)
    - `python3 tests/app_test.py <screenshot-folder>` (Playwright: Android
      phone profile, laptop with keyboard, two devices syncing through a
@@ -71,7 +73,7 @@ Tõnis changes design ideas often and wants to feel them quickly. For
 look-only changes (colours, spacing, wording, moving a button), which touch
 only `css/style.css`, `index.html` or display code and no data or sync:
 
-- Run only `check_public.py` and the node tests here; GitHub runs the rest.
+- Run only `check_public.py`, `lint.py` and the node tests here; GitHub runs the rest.
 - Screenshot only the changed page; dark mode at one phone width is enough,
   unless the change could break a narrow layout.
 - Still bump `APP_VERSION`, add a one-line CHANGELOG entry and report green.

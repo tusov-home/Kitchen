@@ -193,6 +193,7 @@ tests/                unit tests and browser tests (made-up recipes only)
 ## Tests
 
 ```
+python3 ../app-standards/tests/lint.py   # reads the code for mistakes (app-standards README, Lint)
 node --test tests/*.test.mjs     # pure helpers + Code.gs against a fake Sheet
 python tests/app_test.py         # browser: Android phone + laptop with keyboard, fake Sheet
 python3 ../app-standards/tests/phone_checks.py tests/phone.config.json   # shared phone checks incl. speed with 2 years of made-up data (tests/bigdata.js)

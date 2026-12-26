@@ -14,6 +14,7 @@ _(nothing queued)_
 - 1.3.0: scrolling and swiping feel as smooth as with Look → Light.
 
 ## Ideas
+- Lint: 11 old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): 2 unused imports, 4 hidden errors, 5 places that use `localStorage` themselves (`js/main.js`, `js/ui/editor.js`). First: copying the error log says nothing when it fails (`js/ui/settings.js`).
 - Tests: with `python3 ../app-standards/tests/slow_draw.py 25 tests/app_test.py` (pages drawn 25 ms late) the first test stops in `close_recipe()`: it taps beside the recipe while the recipe is already closing. Harmless so far, but it may fail now and then on GitHub. Make it wait for the page, then look for more places (22/12/2026).
 - Faster start: open from the saved copy and fetch the new version complete in the background (also ends mixed old/new files during a publish). Measured 1,2 s instead of 1,6–3,2 s; not needed for now (16/12/2026).
 - Long lists: skip drawing recipes off screen (`content-visibility`); about a third less layout work with 260 recipes.

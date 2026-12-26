@@ -1,0 +1,21 @@
+{
+ "js/main.js": {
+  "no-restricted-globals": 2,
+  "no-unused-vars": 1
+ },
+ "js/storage.js": {
+  "how/no-hidden-error": 1
+ },
+ "js/ui/editor.js": {
+  "no-restricted-globals": 3
+ },
+ "js/ui/settings.js": {
+  "how/no-hidden-error": 1
+ },
+ "js/ui/tabs.js": {
+  "no-unused-vars": 1
+ },
+ "js/ui/timers.js": {
+  "how/no-hidden-error": 2
+ }
+}
