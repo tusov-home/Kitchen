@@ -6,7 +6,7 @@ standard: `docs/STATUS.md`.
 
 ## Next
 - Bug (found in the code, 26/12/2026): a full storage is not said. `storage.saveRecipes()` gives false, but `js/state.js` ignores it (`js/shoppingState.js` and `js/timerState.js` too), so a recipe can show and be gone after a restart. Budgeting had the same and shares the storage space: its fix (2.1.3, `js/ui/savebanner.js`, `tests/save.spec.py`) is the example. Reproduce it first.
-_(nothing queued)_
+- Tests (27/12/2026): 57 fixed waits in the browser tests; wait for a state instead (app-standards `rules/testing.md`). On a slow GitHub machine a fixed wait turns a test red without a bug. A session of its own. Start with `close_recipe()` (see Ideas).
 
 ## To check
 - Please check on your phone (1.0.0): the update banner appears once, and after Reload the title shows 1.0.0.
