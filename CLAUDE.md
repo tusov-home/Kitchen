@@ -1,14 +1,14 @@
 # Working on Kitchen
 
 Notes for Claude sessions on this repository. Read this first; the README
-explains the app itself (features, files, shortcuts, sync setup).
+explains the app itself (files, shortcuts, sync setup; features in `docs/USER-GUIDE.md`).
 
 ## Standards (read first)
 
 Three levels, nothing copied:
 1. **Every app:** the `how-i-build` skill (values and workflow: questions first, teaching note, keyboard, privacy).
-2. **Phone apps:** `mobile.md` in `tusov-home/app-standards` (the `phone-apps` skill points there).
-3. **Kitchen only:** this file, `docs/STYLE.md`, and `docs/STATUS.md`
+2. **Phone apps:** `mobile.md` in `tusov-home/app-standards` and the parts its table names (the `phone-apps` skill points there).
+3. **Kitchen only:** this file; when the README's *What to read* says so, `docs/STYLE.md` and `docs/STATUS.md`
    (Kitchen's status against `mobile.md`: fix a gap when touching that area and update its row there).
 
 ## The app and the people
@@ -56,7 +56,7 @@ Three levels, nothing copied:
      once, then `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`.
      New page, dialog or sheet? Add it to the config. Screenshots land in
      `tests/screenshots/` (not committed).
-5. **Update the README** (features, shortcuts, files list) when behaviour
+5. **Update the README** (shortcuts, files list) and `docs/USER-GUIDE.md` (features) when behaviour
    or files change.
 6. Tõnis has given standing permission: commit and push to `main` without
    asking, using the attribution lines from the session. Then follow the
