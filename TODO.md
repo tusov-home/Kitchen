@@ -5,14 +5,11 @@ phone can confirm; **Ideas** = maybe later; **Done** = shipped, with the version
 standard: `docs/STATUS.md`.
 
 ## Next
-- Bug (found in the code, 26/12/2026): a full storage is not said. `storage.saveRecipes()` gives false, but `js/state.js` ignores it (`js/shoppingState.js` and `js/timerState.js` too), so a recipe can show and be gone after a restart. Budgeting had the same and shares the storage space: its fix (2.1.3, `js/ui/savebanner.js`, `tests/save.spec.py`) is the example. Reproduce it first.
 - Tests (27/12/2026): 57 fixed waits in the browser tests; wait for a state instead (app-standards `rules/testing.md`). On a slow GitHub machine a fixed wait turns a test red without a bug. A session of its own. Start with `close_recipe()` (see Ideas).
 
 ## To check
-- Please check on your phone (1.0.0): the update banner appears once, and after Reload the title shows 1.0.0.
-- 1.2.1: drag beside an open card (Pantry categories); the page behind stays still.
-- 1.3.1: open Kitchen and Budgeting once each with internet, then switch on flight mode: do both open?
-- 1.3.0: scrolling and swiping feel as smooth as with Look → Light.
+At most 10 (how-i-build §10). The checks from before 1.3.2 went on 30/12/2026: Tõnis uses the app without problems.
+- Restore once: Settings → Export to file, then Import from file in a private window on the laptop. Are all recipes there, with notes? (The file holds recipes only, not the pantry, plans or shopping list.)
 
 ## Ideas
 - Lint: 11 old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): 2 unused imports, 4 hidden errors, 5 places that use `localStorage` themselves (`js/main.js`, `js/ui/editor.js`). First: copying the error log says nothing when it fails (`js/ui/settings.js`).
@@ -22,6 +19,7 @@ standard: `docs/STATUS.md`.
 - What's new after an update (`mobile.md` §7; open in `docs/STATUS.md`): Budgeting's `WHATS_NEW` is the pattern.
 
 ## Done
+- 1.3.2: a full storage is said; saved data that cannot be read is put aside and said, not written over.
 - 1.3.1: updating no longer removes Budgeting's offline copy.
 - 1.3.0: frosted glass, grain, drifting background and Settings → Look removed; quick movements everywhere.
 - 1.2.1: the page behind an open card no longer scrolls.

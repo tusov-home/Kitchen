@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+- Fix: when this app's storage on the device is full, a change showed on screen but was gone after closing the app, and nothing said so. A message now stays until it is saved, with **Export to file** and **Try again**. For recipes, shopping list, pantry, plan, timers and settings.
+- Fix: when saved data could not be read (damaged), the app took it for empty, and the next change was written over it. Its text is now put aside and a message says so, with **Download the copy** and **Delete the copy**. With sync set up, everything comes back from the Sheet.
+- The pantry and the plan now save through `js/storage.js` too, instead of their own copy of the same code.
+
 ## 1.3.1
 - Fix: updating Kitchen threw away Budgeting's offline copy (both apps live on one web address), so Budgeting did not open without internet until it had been online again. Each app now removes only its own old copies.
 

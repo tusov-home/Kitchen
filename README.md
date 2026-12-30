@@ -66,6 +66,7 @@ Sync status dot: green = synced, amber = offline (will sync later), red = sync p
 - **The web app link works like a password:** anyone who has it can read and change the recipes. Keep it between yourselves; it is never stored in this repository.
 - Nothing else is sent anywhere. No tracking, no analytics. A **content security policy** in `index.html` lets the page talk only to itself and Google Apps Script.
 - **Error log** (`kitchen.errors.v1`, last 20) and the **recipe form draft** (`kitchen.draft.v1`, 7 days) stay on the device and are never synced; the error log can be copied or cleared in Settings → Privacy.
+- Saved data that could not be read is kept as a copy on this device only (`kitchen.….unreadable`) until you delete it; it is never synced.
 - Deleted recipes leave a small marker for 90 days so the deletion reaches every phone; then the Sheet removes it.
 - To delete everything: delete the recipes in the app and delete the Sheet in Google Drive.
 
@@ -115,6 +116,7 @@ js/planState.js       the shared cooking plan
 js/lib/plan.js        pure helpers: plan meals, merging, servings steps
 js/ui/recipeJump.js   the bar jumping to notes, ingredients and method
 js/ui/recipeQueue.js  which recipe comes next when swiping
+js/ui/saveBanner.js   the messages "Not saved" (storage full) and "could not be read" (damaged data)
 js/ui/name.js         whose phone this is (asked once)
 js/ui/shopping.js     the shopping list screen
 js/ui/tabs.js         the page icons and swiping between pages

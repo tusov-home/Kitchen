@@ -4,7 +4,7 @@ Level 3. The rules are in `mobile.md` in `tusov-home/app-standards` (sections §
 Kitchen stands. Fix a gap when touching that area, then update the row here in the same commit.
 
 ✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks. Last checked: 22/12/2026, version 1.3.1.
+checks. Last checked: 30/12/2026, version 1.3.2.
 
 | Rule | Kitchen |
 |---|---|
@@ -19,6 +19,7 @@ checks. Last checked: 22/12/2026, version 1.3.1.
 | §3 Errors inline in forms | **to check** |
 | §4 Undo toast instead of questions, no `confirm()` | ✓ shared |
 | §4 Error safety net + local log | ✓ shared |
+| §4 A save that fails is said | ✓ (since 1.3.2, also unreadable data; `js/ui/saveBanner.js`; not a form draft that does not fit) |
 | §4 Form drafts survive the app being closed | ✓ (recipe form) |
 | §4 Taps ≤ 200 ms under 4× CPU slowdown (INP) | ✓ shared (6 taps; worst 88 ms) |
 | §5 Page behind a dialog or sheet stays still | ✓ shared (3 dialogs, 4 sheets) |

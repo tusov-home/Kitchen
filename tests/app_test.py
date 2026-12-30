@@ -1966,6 +1966,127 @@ def test_phone_standard_safety(p):
     ctx.close()
 
 
+# Fill what is left of the real storage, as Budgeting on the same address could.
+FILL = """() => {
+  for (let n = 1 << 20, i = 0; n >= 1; n = n >> 1) {
+    for (;;) { try { localStorage.setItem('other-app-' + i, 'x'.repeat(n)); i++; } catch { break; } }
+  }
+}"""
+FREE = "() => { for (const k of Object.keys(localStorage)) if (k.startsWith('other-app-')) localStorage.removeItem(k); }"
+ADD_RECIPE = """async (n) => { const s = await import('/js/state.js');
+  s.saveRecipe({ id: 'made-up-' + n, title: 'Made-up soup ' + n, text: '- 1 onion', owner: 'Kadi' }); }"""
+ADD_PANTRY = "async (t) => { (await import('/js/pantryState.js')).addItem(t); }"
+ADD_SHOPPING = "async (t) => { (await import('/js/shoppingState.js')).addOwnItem(t); }"
+
+
+def saved(page, key):
+    return page.evaluate("(k) => localStorage.getItem('kitchen.' + k + '.v1') || ''", key)
+
+
+def test_not_saved(p):
+    """mobile.md §4: a full storage is said, for recipes, shopping list and pantry; Try again saves it."""
+    errors = []
+    ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
+    page = ctx.new_page()
+    watch_errors(page, errors)
+    page.goto(BASE + "#/")
+    page.locator("#splash").wait_for(state="detached", timeout=10000)
+    banner = page.locator("#save-banner")
+    page.evaluate(ADD_RECIPE, 1)
+    assert "made-up-1" in saved(page, "recipes")
+    expect(banner).to_be_hidden()
+
+    page.evaluate(FILL)
+    page.evaluate(ADD_RECIPE, 2)
+    assert "made-up-2" not in saved(page, "recipes")
+    expect(banner).to_be_visible()
+    expect(banner).to_contain_text("Not saved")
+    for width in (340, 360, 412):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    page.screenshot(path=SHOTS / "phone-not-saved.png")
+    banner.get_by_role("button", name="Try again").click()
+    expect(page.locator("#toast")).to_contain_text("Still no room")
+    with page.expect_download() as dl:
+        banner.get_by_role("button", name="Export to file").click()
+    assert "Made-up soup 2" in Path(dl.value.path()).read_text(encoding="utf-8")
+    page.evaluate(FREE)
+    banner.get_by_role("button", name="Try again").click()
+    expect(banner).to_be_hidden()
+    page.reload()
+    assert "made-up-2" in saved(page, "recipes")
+
+    for key, add in (("pantry", ADD_PANTRY), ("shopping", ADD_SHOPPING)):
+        page.evaluate(FILL)
+        page.evaluate(add, "made-up salt")
+        expect(banner).to_be_visible()
+        page.evaluate(FREE)
+        page.evaluate(add, "made-up rice")  # the next save that works clears it
+        expect(banner).to_be_hidden()
+        assert "made-up salt" in saved(page, key) and "made-up rice" in saved(page, key), key
+    assert not errors, errors
+    ctx.close()
+    print("not saved is said: ok")
+
+
+def test_unreadable(p):
+    """how-i-build §5: data that cannot be read is put aside and said, never taken for "empty" and written over."""
+    broken = '[{"id":"old","title":"Made-up family soup","te'  # cut off halfway
+    holds = "(t) => Object.keys(localStorage).filter((k) => localStorage[k] === t).length"
+    errors = []
+    sheet = FakeSheet()
+    ctx = p.chromium.launch().new_context(**p.devices["Pixel 7"])
+    ctx.route(SHEET_URL, sheet.handle)
+    page = ctx.new_page()
+    watch_errors(page, errors)
+    page.goto(BASE + "#/")
+    page.locator("#splash").wait_for(state="detached", timeout=10000)
+    banner = page.locator("#unreadable-banner")
+    for key, add, value in (("recipes", ADD_RECIPE, "7"), ("pantry", ADD_PANTRY, "made-up salt"), ("shopping", ADD_SHOPPING, "made-up salt")):
+        page.evaluate("([k, t]) => localStorage.setItem('kitchen.' + k + '.v1', t)", [key, broken])
+        page.reload()
+        page.evaluate(add, value)
+        assert page.evaluate(holds, broken) == 1, key + " was written over"
+        assert value in saved(page, key), key
+        expect(banner).to_contain_text("could not be read")
+        if key == "recipes":
+            for width in (340, 360, 412):
+                page.set_viewport_size({"width": width, "height": 800})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            page.screenshot(path=SHOTS / "phone-unreadable.png")
+            with page.expect_download() as dl:
+                banner.get_by_role("button", name="Download the copy").click()
+            assert broken in json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))["texts"].values()
+        banner.get_by_role("button", name="Delete the copy").click()
+        page.click("#ask-dialog button[value=ok]")
+        expect(banner).to_be_hidden()
+        assert page.evaluate(holds, broken) == 0
+
+    # No room for a copy: the text stays in its place and the change is said to be not saved
+    page.evaluate("(t) => localStorage.setItem('kitchen.recipes.v1', t)", broken)
+    page.evaluate(FILL)
+    page.reload()
+    page.evaluate(FREE)
+    page.evaluate(ADD_RECIPE, 8)
+    assert saved(page, "recipes") == broken
+    expect(page.locator("#save-banner")).to_be_visible()
+
+    # With the Sheet connected, the recipes come back by themselves
+    page.evaluate("() => localStorage.removeItem('kitchen.recipes.v1')")
+    page.reload()
+    page.evaluate("(u) => localStorage.setItem('kitchen.settings.v1', JSON.stringify({ syncUrl: u, myName: 'Kadi' }))", SHEET_URL)
+    page.evaluate(ADD_RECIPE, 9)
+    page.evaluate("async () => { await (await import('/js/sync.js')).syncNow(); }")
+    assert "made-up-9" in sheet.recipes
+    page.evaluate("(t) => localStorage.setItem('kitchen.recipes.v1', t)", broken)
+    page.reload()
+    expect(page.locator("#brand-mark")).to_have_attribute("data-state", "ok")
+    assert "made-up-9" in saved(page, "recipes")
+    assert not errors, errors
+    ctx.close()
+    print("unreadable data is kept and said: ok")
+
+
 def test_kitchen_tablet(p):
     """Lenovo Tab M8 on the counter: bigger recipe text, steps to tick off,
     and no blur anywhere (its graphics chip can't keep up)."""
@@ -2065,6 +2186,8 @@ def main():
             test_site_missing(p)
             test_update_after_publish(p)
             test_phone_standard_safety(p)
+            test_not_saved(p)
+            test_unreadable(p)
             test_kitchen_tablet(p)
         print(f"all browser tests passed ({sheet.calls} sync calls)")
     finally:

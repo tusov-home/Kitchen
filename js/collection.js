@@ -5,24 +5,7 @@
 // Deleted items stay as small markers so the deletion reaches the
 // other phone; for the same id, the newest version wins.
 import { newId } from "./lib/recipes.js";
-
-function readJson(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (error) {
-    console.warn("Could not read " + key, error);
-    return fallback;
-  }
-}
-
-function writeJson(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.warn("Could not save " + key, error);
-  }
-}
+import { readJson, writeJson } from "./storage.js";
 
 // name: the Sheet tab ("pantry"); normalise(raw) returns a clean item or null.
 // mergeItem(a, b) (optional): combines two versions of the same item;

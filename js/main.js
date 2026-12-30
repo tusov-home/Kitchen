@@ -14,6 +14,7 @@ import { plans } from "./planState.js";
 import { initRecipeJump, jumpTo } from "./ui/recipeJump.js";
 import { initHaptics } from "./ui/haptics.js";
 import { initAsk } from "./ui/ask.js";
+import { initSaveBanner } from "./ui/saveBanner.js";
 import { initName } from "./ui/name.js";
 import { initEditor, openEditor, saveFromEditor, cancelEditor, readDraft, discardDraft } from "./ui/editor.js";
 import { initSettings, setSettingsStatus, renderSettings } from "./ui/settings.js";
@@ -360,6 +361,7 @@ initList(onSearch);
 initTimers();
 initHaptics();
 initAsk();
+initSaveBanner();
 initDialogPull();
 initRecipe();
 // A tap on the shade closes the sheet on top.

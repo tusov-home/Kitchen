@@ -5,23 +5,115 @@ import { normaliseRecipe } from "./lib/recipes.js";
 const RECIPES_KEY = "kitchen.recipes.v1";
 const SETTINGS_KEY = "kitchen.settings.v1";
 
-function readJson(key, fallback) {
+// Data that cannot be read must never look like "nothing there": the next save would write over it.
+// Its text is put aside under "<key>.unreadable", and js/ui/saveBanner.js says so.
+const ASIDE = ".unreadable";
+// Keys that could not be put aside either: they are not written over until the app starts again.
+const untouchable = new Set();
+// What did not fit on this device: key -> the value still to be saved. The old value stays in the storage.
+const unsaved = new Map();
+let onUnsaved = function () {};
+
+// listener runs when saving starts to fail and when it works again.
+export function watchUnsaved(listener) {
+  onUnsaved = listener;
+}
+
+export function hasUnsaved() {
+  return unsaved.size > 0;
+}
+
+// The saved value, or fallback (a list or an object) when nothing is saved.
+export function readJson(key, fallback) {
+  if (unsaved.has(key)) {
+    return unsaved.get(key); // newer than what is in the storage
+  }
+  let raw;
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    raw = localStorage.getItem(key);
   } catch (error) {
     console.warn("Could not read " + key, error);
+    untouchable.add(key);
     return fallback;
+  }
+  if (!raw) {
+    return fallback;
+  }
+  try {
+    const value = JSON.parse(raw);
+    if (value && typeof value === "object" && Array.isArray(value) === Array.isArray(fallback)) {
+      return value;
+    }
+  } catch (error) {
+    console.warn("Could not read " + key, error);
+  }
+  putAside(key, raw);
+  return fallback;
+}
+
+function putAside(key, raw) {
+  if (untouchable.has(key)) {
+    return;
+  }
+  let copy = key + ASIDE;
+  for (let n = 2; localStorage.getItem(copy) !== null; n++) {
+    copy = key + ASIDE + n; // an earlier copy stays
+  }
+  localStorage.removeItem(key); // first, so there is room for the copy
+  try {
+    localStorage.setItem(copy, raw);
+  } catch (error) {
+    console.warn("No room for a copy of " + key, error);
+    localStorage.setItem(key, raw); // back in its place: it fitted there before
+    untouchable.add(key);
   }
 }
 
-function writeJson(key, value) {
+// Returns whether it was saved; if not, js/ui/saveBanner.js says so.
+export function writeJson(key, value) {
+  const failedBefore = hasUnsaved();
   try {
+    if (untouchable.has(key)) {
+      throw new Error(key + " holds data that could not be read");
+    }
     localStorage.setItem(key, JSON.stringify(value));
-    return true;
+    unsaved.delete(key);
   } catch (error) {
     console.warn("Could not save " + key, error);
-    return false;
+    unsaved.set(key, value);
+  }
+  if (hasUnsaved() !== failedBefore) {
+    onUnsaved();
+  }
+  return !unsaved.has(key);
+}
+
+// Tries once more to save what did not fit. True when everything is saved.
+export function saveAgain() {
+  for (const [key, value] of [...unsaved]) {
+    writeJson(key, value);
+  }
+  return !hasUnsaved();
+}
+
+// The texts put aside on this device: { storage key: text }.
+export function unreadableTexts() {
+  const texts = {};
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (/^kitchen\..+\.unreadable\d*$/.test(key)) {
+        texts[key] = localStorage.getItem(key);
+      }
+    }
+  } catch (error) {
+    console.warn("Could not look for unreadable data", error);
+  }
+  return texts;
+}
+
+export function deleteUnreadable() {
+  for (const key of Object.keys(unreadableTexts())) {
+    localStorage.removeItem(key);
   }
 }
 
@@ -75,11 +167,15 @@ export function askPersistentStorage() {
 
 // Downloads all recipes as a JSON file (backup).
 export function exportToFile(recipes) {
-  const data = JSON.stringify({ app: "kitchen", version: 1, recipes: recipes }, null, 2);
-  const blob = new Blob([data], { type: "application/json" });
+  downloadJson({ app: "kitchen", version: 1, recipes: recipes }, "kitchen-recipes");
+}
+
+// Saves data as "<name>-<today>.json".
+export function downloadJson(data, name) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = "kitchen-recipes-" + new Date().toISOString().slice(0, 10) + ".json";
+  link.download = name + "-" + new Date().toISOString().slice(0, 10) + ".json";
   document.body.appendChild(link);
   link.click();
   link.remove();

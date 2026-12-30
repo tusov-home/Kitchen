@@ -12,7 +12,7 @@
 // Kitchen shares its web address with Budgeting (tusov-home.github.io), and saved copies belong to the
 // address, not to the app. So every name starts with PREFIX, and only names with PREFIX are ever deleted.
 const PREFIX = "kitchen-app-";
-const CACHE = PREFIX + "v40";
+const CACHE = PREFIX + "v41";
 
 const APP_FILES = [
   "./",
@@ -63,6 +63,7 @@ const APP_FILES = [
   "js/savedPlansState.js",
   "js/ui/recipeQueue.js",
   "js/ui/name.js",
+  "js/ui/saveBanner.js",
   "js/ui/shopping.js",
   "js/ui/tabs.js",
   "js/ui/pantry.js",

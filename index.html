@@ -63,6 +63,20 @@
     <button id="update-hide" class="link-button" type="button">Later</button></span>
   </div>
 
+  <!-- js/ui/saveBanner.js: a change did not fit in this device's storage -->
+  <div class="error-banner" id="save-banner" role="alert" hidden>
+    <span>Not saved: this app's storage on this device is full. Your last changes are gone when the app closes. Export your recipes first.</span>
+    <span class="error-actions"><button id="save-export" class="link-button" type="button">Export to file</button>
+    <button id="save-again" class="link-button" type="button">Try again</button></span>
+  </div>
+
+  <!-- js/ui/saveBanner.js: saved data that could not be read was put aside -->
+  <div class="error-banner" id="unreadable-banner" role="alert" hidden>
+    <span>Some data saved on this device could not be read. The app kept a copy of it and goes on without it. With sync set up, what was sent to the Sheet comes back by itself.</span>
+    <span class="error-actions"><button id="unreadable-download" class="link-button" type="button">Download the copy</button>
+    <button id="unreadable-delete" class="link-button" type="button">Delete the copy</button></span>
+  </div>
+
   <!-- Safety net (js/errors.js): shown when something unexpected breaks. -->
   <div class="error-banner" id="error-banner" role="alert" hidden>
     <span>Something went wrong. Your recipes are safe.</span>
